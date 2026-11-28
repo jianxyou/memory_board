@@ -1,0 +1,183 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{booktabs}
+\usepackage{tabularx}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+\title{Memory Board: Direct Manipulation of a Home Robot's Fading Memory}
+
+\author{Jianxin You}
+\affiliation{%
+  \institution{Universit\'e de Montr\'eal / Mila}
+  \city{Montr\'eal}
+  \country{Canada}}
+% Add teammates here.
+
+\begin{abstract}
+A robot that helps at home acts on what it remembers: the orders it was given and where it last saw things. Both go out of date while it is busy elsewhere, because people move things and change their plans, and today the person it works for cannot see what it remembers until something goes wrong. We built Memory Board, an interface that shows a home robot's memory as a shared whiteboard. Every memory is a line of marker: blue for what the person wrote, black for what the robot saw, green for what someone else told it. The robot's sightings fade as they age and blur when it did not see clearly, and the person keeps the board right with the tools of a real whiteboard: a marker to write and to cross out, an eraser, magnets (some with a few words on them that tell the robot how to treat a line), and a sketch of the house to move things on. When the robot doubts a line it is about to act on, it sticks a note on it with a small control made for that one question. A web prototype with a simulated house runs a scripted morning in three conditions (a chat log, the board, and the board with the robot's notes) and logs every interaction. We describe the design, the mapping of the metaphor, the prototype, and a within-subjects study to compare the three conditions.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Suppose a home robot is told at 9:30 to put the laundry in the dryer at 10:40 and that a housemate asked it to water the plants at 10:15. At 9:50 the housemate, Sam, takes your keys from the kitchen table to the bedroom while the robot is in the laundry room; at 10:01 Sam texts you that the plants are already watered; at 10:03 you realise you leave at 10:20 and need your keys by the door; and at 10:06 you learn the dryer is busy until 10:50. To get the morning right the robot has to act on four memories that have quietly gone wrong, and you are the only one who knows. This project is about such robots: a physical assistant in one home, driven by a language model, that walks between rooms, can only see the room it is in, and carries out the orders on its list at their times.
+
+Agent memory today is a record that stays true until something overwrites it. A recent survey of multimodal agent memory lists keeping memory up to date as an open problem~\cite{guo2026survey}, vision-language agents that navigate on stale spatial memory fail about twice as often as agents that audit it first~\cite{whenmemorylies}, and agents given deferred or cancelled instructions often execute the cancelled ones or forget the deferred ones~\cite{pmbench}. Systems that show memory to users were built for chat assistants, whose memories neither age nor drive actions in a house~\cite{memorysandbox2023,yen2024memolet}.
+
+We take an interaction view of the problem. If the robot's memory is visible and can be edited by acting on it directly, the person can fix the lines that went wrong, and the robot can say which lines it doubts. This is the old tension between direct manipulation and interface agents~\cite{shneiderman1997dmvsagents}, applied to the question of who maintains the robot's memory: we let both sides do it and design the interface that splits the work.
+
+Memory Board (Figure~\ref{fig:overview}) borrows a familiar object for this, the shared whiteboard of kitchens and wards, where tasks and places are written up, crossed out and rubbed off. We make three contributions: (1) a design that maps the whiteboard's own materials (markers, colours, eraser, magnets, drawing, sticky notes) onto operations on a robot's memory, with the feedforward, articulation and feedback of each mapping made explicit, and with one deliberate mismatch, ink that fades; (2) a working prototype with a simulated house, a robot whose perception and errands make stale memory costly, and three conditions for comparison; and (3) the design of a within-subjects study.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_overview.png}
+\caption{Memory Board at 10:04 in condition C. Left, the whiteboard: to-dos on a time ruler (the housemate's green request has faded), where things are (the keys line has faded, the mug was only glimpsed and is blurred), and a sketch of the house with magnets where the robot believes things are. The robot has stuck a note on the keys line, with one button per room, and the dotted red line is the route it is about to take from its memory: to the kitchen table, then to the front door. Right, the house as it really is (the lit room is all the robot can see) and the participant's phone.}
+\label{fig:overview}
+\end{figure*}
+
+\section{Related Work}
+
+\subsection{Metaphors and Direct Manipulation}
+A metaphor gives users a ready model of an unfamiliar system; the guidance is to make the mapping explicit and to manage its mismatches openly~\cite{neale1997metaphors,carroll1982metaphor}. Direct manipulation~\cite{shneiderman1983direct} shortens the gulfs between intention and action by letting people act on visible objects, and its benefits depend on keeping both semantic and articulatory distance small~\cite{hutchins1985direct}. Feedforward, which tells users what an action will do before they perform it, is a separate design concern from feedback~\cite{vermeulen2013feedforward}. Recent systems bring direct manipulation to language models: DirectGPT lets users edit model output by pointing at it~\cite{masson2024directgpt}. Memory Board applies the same ideas to an object nobody manipulates today, a robot's memory, and uses the metaphor's one mismatch, fading ink, to show uncertainty.
+
+\subsection{Instruments, Reification and Generated Controls}
+Instrumental interaction separates the objects of interest from the instruments that act on them~\cite{beaudouinlafon2000instrumental}; reification turns commands and concepts into objects, polymorphism lets one instrument act on many kinds of objects, and reuse lets earlier work be applied again~\cite{beaudouinlafon2000reification}. Memolet reifies conversational memories so they can be reused~\cite{yen2024memolet}. Generated interfaces go further: Words to Widgets turns parts of a prompt into controls~\cite{words2widgets}, DynaVis synthesises widgets for the edit a user is making~\cite{vaithilingam2024dynavis}, and generative malleable interfaces derive their controls from an evolving data model of the task~\cite{cao2025malleable}. Memory Board's marker, eraser and magnets are instruments that work on both kinds of lines, and the robot's questions are reified as sticky notes whose controls are generated for each doubt.
+
+\subsection{User-Facing Agent Memory}
+Memory Sandbox lets users view, edit and delete a conversational agent's memories as objects~\cite{memorysandbox2023}, and RECALLbot has a chatbot tell users what it remembers~\cite{recallbot2026}. Interview studies find that people hold incomplete models of what an assistant retains and want to see and control it~\cite{chen2026chatgptmemory,jones2025expectations}. A robot that kept a profile of each child it met had about half of it outdated a year later, with no way for the children to check or correct it~\cite{malnatsky2026hri}. Generative Agents keep a memory stream and weight retrieval by recency with an exponential decay~\cite{park2023generative}; their simulated town, a small 2D world in which agents walk and use objects, is also the model for our testbed. In all of these the decay, if any, stays inside the model. Memory Board draws it on the line, so that the person can see which memories the robot no longer trusts and do something about them.
+
+\subsection{Agents That Ask and Stale Memory}
+Mixed-initiative design asks when an agent should act and when it should defer~\cite{horvitz1999mixed}, and trust should follow what the system can actually do~\cite{lee2004trust,amershi2019guidelines}. For text-based embodied agents the choice between acting, inspecting the world and asking has been written as an expected-loss decision~\cite{yield2026}, and EvolvingNav gives a navigating agent a belief about where an object is that decays with time and is revised by what it sees~\cite{evolvingnav}. Our robot faces the same choice for memories that may have expired; we study the interface side, asking through a note on the line and walking to look, and leave the decision rule simple.
+
+\section{Design}
+
+\subsection{Scope}
+Following the feedback on our proposal we keep to one domain: a mobile robot in one home that carries things between rooms and does chores at given times, for a person who lives there with a housemate. The board shows the robot's working memory of two kinds: \emph{to-dos} (what to do and when, and who asked) and \emph{places} (where it believes each thing is, and when and how well it saw it). We leave out long-term preferences and anything outside the house.
+
+\subsection{The Whiteboard Metaphor}
+The board looks like a whiteboard on purpose: an aluminium frame, a glossy white surface, a marker tray, and handwriting for every line, so that its signifiers~\cite{norman2013design} suggest what can be done before any instruction. Table~\ref{tab:mapping} lists each material of a real whiteboard (Figure~\ref{fig:tools} shows them in use), what it does on Memory Board, and the three parts of the mapping: the feedforward that tells the person what an action will do~\cite{vermeulen2013feedforward}, the articulation of the action itself~\cite{hutchins1985direct}, and the feedback that confirms it. In our proposal each memory was a card; a whiteboard has no cards, so here each memory is a line of marker, and everything that happens to a memory is something that happens to ink. A legend written in the corner of the board, as people do on real boards, explains the colours and the two kinds of fading.
+
+We kept one mismatch on purpose. Ink on a real whiteboard never changes by itself; on Memory Board the robot's sightings fade as they age, because the robot's confidence that they still hold decays. The rate depends on the thing: keys and mugs move more often than a bin. A second kind of doubt is shown as blur: a line the robot only glimpsed, from a doorway or across a room, is written unclearly. Fading means the line held when the robot last checked, some time ago; blur means the robot never saw the thing well. A magnet on a line stops it fading, which is how a person vouches for it.
+
+\begin{table*}[t]
+\caption{What each whiteboard material does on Memory Board, and its feedforward, articulation and feedback.}
+\label{tab:mapping}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}p{3.0cm}XXX@{}}
+\toprule
+Whiteboard & On Memory Board & Feedforward & Articulation & Feedback \\
+\midrule
+Marker colours & Who wrote a line: blue you, black the robot saw it, green someone told the robot, red urgent & Legend in the corner; markers in the tray & Pick a marker & Every line keeps its colour \\
+Writing a line & A new to-do, or where something is & Hint strip under the tray; an example in the empty line & Click on the board and write; a to-do written without a time takes the time of the height it was written at & The line appears at its time on the ruler \\
+Crossing out & To-do: cancel. Place: not there any more & Hovering a line with a marker: ``swipe across: cross it out'' & Swipe across the line & The strike stays visible; the robot drops the errand, and the dotted route moves on to the next one \\
+Rubbing out & The robot forgets the line & Hovering with the eraser: ``rub: the robot forgets this'' & Rub over the line & The line goes; a faint smudge stays, as on a real board \\
+Moving a line & Reschedule a to-do & Hovering with the hand: ``drag up or down'' & Drag along the time ruler (snaps to 5 minutes) & The new time is written; the ``now'' line shows how far off it is \\
+Magnet on a line & Keep a line fresh (vouch for it) & Magnets in the tray; hint & Put a magnet on the line & Red magnet on the line; it stops fading \\
+Words on a magnet & A standing instruction for one line: \emph{ask me first}, \emph{wait for me}, \emph{keep fresh} & A blank magnet suggests examples; the magnet in hand is named in the hint & Write once, then stick it on any line, as often as needed & The magnet sits at the end of the line; the robot asks there, waits for a tap, or stops doubting it \\
+Magnets on a sketch & Where things are & A doubted magnet hangs loose (dashed outline, faded) & Drag the magnet into a room & The line is rewritten in blue (``you, 10:05''); the robot changes course \\
+Drawing & Circle a room: go and look there & Hint strip & Draw a loop round a room on the sketch & A to-do ``look in the \ldots{}'' appears; the loop fades after a moment \\
+Sticky note & The robot's question about a doubtful line & The note sits next to the line it is about & Tap one of the buttons made for that question & The note peels off; the line is rewritten \\
+Ink (mismatch) & Fades with the robot's confidence; blurs when it saw poorly & Fading and blur themselves: they show which lines will cause trouble & n/a & Rewritten in full ink when the robot sees the thing again \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_tools.png}
+\caption{The board in condition B at 10:08, after the participant has crossed out the plants (green, now struck through), written the keys task, dragged the keys magnet to the bedroom (the keys line is rewritten in blue), moved the laundry to 10:50, put a magnet on the mug line, rubbed out the remote line (a smudge remains), and circled the kitchen on the sketch (a new to-do, ``look in the kitchen''). The dotted red line is the robot's next route, now to the bedroom.}
+\label{fig:tools}
+\end{figure}
+
+\subsection{Who Keeps the Board Right}
+Both sides maintain the board. The robot rewrites lines with what it sees as it moves: walking past the living-room shelf it glimpses that the mug has been moved there and rewrites that line, blurred. The person fixes what only they know, such as a text from the housemate. When the robot is about to act on a doubtful line it either goes to look, which costs it time, or asks. It asks by sticking a note on that line, so the question sits next to the memory it is about. The note's controls are generated for the doubt at hand: a row of rooms when a thing may have moved, \emph{still on / skip it} when someone else's request has gone stale, a few times when only the time is in question. A language model writes the question and the button labels, while the meaning of each button is restricted to a fixed set (a room, a time, keep, cancel, or ask the person who gave the order), so the controls can vary freely while what they do stays predictable.
+
+To show what the robot is about to do on the basis of its memory, the sketch carries a dotted marker line along the robot's next route: from where it stands, to where it believes the thing is, to where it has to go. A route that depends on a faded line is drawn faded. This is feedforward at the level of the task: a person who sees the robot heading for the kitchen table for keys that are in the bedroom can drag the keys magnet before the trip is wasted.
+
+\subsection{Techniques from the Course}
+We used seven of the interaction techniques from the course, each where it fits the problem.
+\emph{Interface metaphor}: the whiteboard, with an explicit mapping and one managed mismatch~\cite{neale1997metaphors}.
+\emph{Direct manipulation}: memories are edited by acting on visible lines and magnets, with immediate, reversible effects~\cite{shneiderman1983direct,hutchins1985direct}, and set against the robot's own initiative~\cite{shneiderman1997dmvsagents}.
+\emph{Instrumental interaction and reification}: the tray holds the instruments; lines, magnets and the robot's questions are reified objects; the instruments are polymorphic, so a marker swipe cancels a to-do and invalidates a place with the same gesture~\cite{beaudouinlafon2000instrumental,beaudouinlafon2000reification}.
+\emph{AI-Instruments}: a word magnet turns a short prompt (\emph{ask me first}) into an instrument that can be applied to any line and reused~\cite{riche2025aiinstruments}; a language model reads the words into one of a few effects. In condition B, where the robot never asks on its own, it is how a person can hand the robot the initiative for one line.
+\emph{Input visualisation}: the to-do column is a time axis, so a line's height is its time and moving it edits the time~\cite{bressa2024input}.
+\emph{Generated, malleable controls}: the sticky notes~\cite{words2widgets,vaithilingam2024dynavis,cao2025malleable}.
+\emph{Multiple views}: the list of places, the sketch, the real house and the phone show the same state in different forms; hovering a line highlights its magnet and the other way round, and the dotted route links the to-do list to the sketch~\cite{baldonado2000multiple}.
+Circling a room on the sketch borrows from AI-interpreted sketching~\cite{yen2025codeshaping}, in a much simpler form.
+
+\section{Prototype}
+
+\subsection{The House and the Robot}
+The prototype is a web page backed by a small Python server. The house has a kitchen, a living room, a bedroom, a laundry room and an entrance, joined by a hall, with fourteen places to put things and seven objects. The robot walks at a fixed speed along routes through the doors. It sees a place clearly only from close by; the rest of the room it is in, and a room seen through a doorway from the hall, it only glimpses, and a glimpse is not enough to conclude that something is gone. This makes stale memory costly in the way it is for a body: to find out that the keys are not on the kitchen table the robot has to walk up to the table, and to find them it has to search place by place.
+
+The robot works through its to-do list by the times on it. A task given \emph{by} a time may be done early; a task \emph{at} a time is not (the dryer is busy until then). Its memory holds one entry per to-do and per object. A sighting's confidence is $e^{-\Delta t/\tau}$, where $\Delta t$ is the time since the robot saw the thing (or was told) and $\tau$ is set per object, from 20 minutes for a mug to two hours for the trash bag; a place the person gave decays 1.5 times more slowly than a sighting, and a request passed on by someone else decays with $\tau = 40$ minutes. A line's ink opacity follows its confidence and its blur follows how clearly it was seen. Below a confidence of 0.5 the robot treats a line it is about to act on as doubtful.
+
+\subsection{Three Conditions}
+\textbf{A, chat log.} The robot's memory is a stream of messages: what it has to do, where it saw things, what it is doing, and its questions. The person changes the memory by typing.
+\textbf{B, board.} The whiteboard with fading, blur and all instruments. The robot never asks; it acts on what the board says.
+\textbf{C, board with notes.} As B, and the robot asks about doubtful lines with sticky notes.
+A and C ask under the same rule, so A and C differ only in how the memory and the questions are presented, and B and C only in whether the robot asks.
+
+\subsection{Language Model}
+A language model (Gemini 3.1 Flash Lite through OpenRouter) does three things: it turns what the person writes on the board into a to-do or a place, it writes each sticky note and chooses its control, and in condition A it turns the person's messages into changes to the memory. Each answer must be JSON in a fixed form and is checked against the house's objects and places; when it fails the check or takes longer than seven seconds, a rule-based parser takes over, so the board keeps working with the model offline.
+
+\subsection{The Scripted Morning and the Log}\label{sec:morning}
+A session runs one of three scripted mornings from 9:45 to 10:55 in simulated time. The three share one structure: the housemate moves a thing while the robot is elsewhere and texts about it; a request the housemate gave the robot at 9:30 turns out to be unnecessary; the participant learns they need a thing by the door by a deadline; a task on the board has to happen later than written; and the housemate moves a second thing where the robot will glimpse it, so that the robot keeps that line up to date itself. Morning 1 is the one of the introduction (keys, plants, laundry); morning 2 uses the glasses, a remote the housemate wanted on the sofa, and a late bin collection; morning 3 the laptop, the plants and the laundry at other times. Messages arrive on the phone panel. Four outcomes are scored at the end of each morning; for morning 1 they are the keys by the front door by 10:20, the plants left alone, the trash bag out by 10:35, and the laundry in the dryer at 10:50 or later. Every action is logged with its simulated and real time: each instrument use, each note and its answer, each message, and each step the robot takes. An experimenter bar switches conditions, sets the clock's speed, and can play an \emph{autopilot} that makes the moves of an ideal participant, which we use for demonstrations and to check the system.
+
+\subsection{System Check}
+Table~\ref{tab:check} shows morning 1 run by the autopilot in each condition, by nobody, and in condition C with the robot's notes left unanswered. Mornings 2 and 3 give the same pattern: four of four outcomes with an ideal participant in every condition, one of four with nobody acting. With an ideal participant all three conditions end with four of four outcomes, but the work the participant has to do differs: four typed messages in A, four direct edits in B, and two edits and two taps on notes in C, where the robot's notes take over two of the corrections. With nobody acting, the robot fails three of four tasks in every condition. Leaving the notes unanswered in C makes the robot walk to the kitchen table, find nothing, and search for the keys, which arrive late; this is the cost the board is meant to avoid. We also drive the board with synthetic pointer events to check each gesture (crossing out, rescheduling, moving a magnet, erasing, pinning, confirming, writing, circling a room, and a doodle that should change nothing). We also checked how well written notes and chat messages are understood, since condition A depends on it. On twelve notes and twelve messages used during development the model and the rules both end up right on all of them, after we fixed what they missed. On a second set of ten notes and ten messages written afterwards and not used for tuning (paraphrases, terse notes, casual replies, a thing the house does not have), the model got 10 of 10 notes and 9 of 10 messages, and the rules alone 8 of 10 and 8 of 10. The model's one miss accepted a task about an umbrella; the prototype ignores tasks about things it does not know. These numbers check the prototype; they are not results about people.
+
+\begin{table}[t]
+\caption{System check on morning 1, played by the autopilot. Outcomes out of four; actions are what the participant had to do.}
+\label{tab:check}
+\footnotesize
+\begin{tabular}{@{}llcl@{}}
+\toprule
+Who acts & Cond. & Outcomes & Actions; robot questions \\
+\midrule
+Ideal participant & A & 4/4 & 4 messages (175 characters); 1 \\
+Ideal participant & B & 4/4 & 4 board edits; 0 \\
+Ideal participant & C & 4/4 & 2 board edits, 2 notes answered; 2 \\
+Nobody & A, B, C & 1/4 & none; 1, 0, 1 \\
+Notes left unanswered & C & 1/4 & 2 board edits; 3 (keys late at 10:21) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What Testing Changed}
+Running the mornings with the autopilot and the gesture tests changed the design in several places.
+(1) In the first version the robot saw a whole room as soon as it stepped into it, and glimpsed rooms through their doors from the hall, so it found moved things on its own and the person's corrections made little difference; restricting clear sight to places close by made a stale line cost a real detour, as it would for a body, and made the interface matter.
+(2) When a thing the robot went to fetch was missing, a second note was stuck on top of the first; a newer question on a line now replaces the older note.
+(3) For a stale request from the housemate the robot asked both whether the task was still wanted and where the thing was; it now asks one question at a time, whether first.
+(4) The language model once wrote a yes-or-no question above a row of room buttons, and once offered \emph{water now / wait} for a request that had been cancelled; restricting each button to a fixed meaning and requiring a keep and a cancel option removed both.
+(5) In the chat condition the model referred to tasks by bare numbers, which the memory did not recognise; identifiers are now normalised before any change is applied.
+(6) After the proposal's feedback, cards became lines of ink, and the faint smudge left by the eraser and the dotted route were added so that the board shows both what was forgotten and what is about to happen.
+
+\section{Planned Study}
+
+\textbf{Design.} A within-subjects study with the three conditions, counterbalanced with a Latin square. Each participant goes through the three mornings of Section~\ref{sec:morning}, one per condition, with morning and condition crossed in a balanced order, so that no one can carry answers from one condition to the next.
+
+\textbf{Participants and setting.} Twelve to eighteen adults who share a home with others, recruited at the university, in a quiet room with a laptop and a mouse, for about an hour. After consent and a five-minute practice morning with the autopilot, each morning runs at a speed at which it lasts about ten minutes. During each morning participants also do a simple ongoing task in another window, so that the board competes for their attention as it would at home.
+
+\textbf{Measures.} From the log: the four outcomes (wrongly executed, late and missed tasks); the number of robot questions (interruptions) and the time from each question to its answer; the number and kind of edits; characters typed in A; and which lines participants inspected or edited while they were faded or blurred compared to fresh. After each morning, the prototype's study mode shows NASA-TLX and three statements on a 7-point scale (I could rely on the robot; I could tell which of its memories might be out of date; keeping its memory right took little effort) and logs the answers without showing the participant a score. At the end: a semi-structured interview about the metaphor, the fading, and when they preferred to fix the board themselves or to wait for the robot's note.
+
+\textbf{Hypotheses.} H1: B and C lead to fewer wrongly executed and late tasks than A. H2: C needs fewer edits than B and less effort than A for the same outcomes, at the cost of more interruptions than B. H3: participants inspect and correct faded and blurred lines more often than fresh ones, that is, they set their trust line by line, following the ink~\cite{lee2004trust}.
+
+\textbf{Analysis.} Friedman tests with paired Wilcoxon post-hoc tests for the counts and questionnaire scores, a mixed model on the per-line data for H3, and thematic coding of the interviews.
+
+\section{Discussion and Limitations}
+Fading can turn into noise if many lines fade at once; the decay rates and the asking threshold will need piloting. The house is two-dimensional and the morning scripted, which buys control over what goes wrong at the cost of realism; the board and the robot use the house only through a few functions (rooms, places, routes, what the robot can see), so a richer simulator could be connected behind them. The robot's decision to ask or to look is a fixed threshold; a decision that weighs the cost of a trip against the cost of an interruption~\cite{yield2026} would fit the same interface. Finally, the metaphor has limits we have not tested: a whiteboard is shared, and several people writing on the robot's memory at once would raise questions of authority that the colours only begin to answer.
+
+\section{Conclusion}
+Memory Board treats a home robot's memory as something people can see and handle: lines of marker that fade when the robot stops being sure, instruments from a real whiteboard to fix them, and notes from the robot that ask about one line at a time with controls made for the question. The prototype runs a scripted morning in three conditions and logs everything needed for the planned study.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs_report}
+
+\end{document}

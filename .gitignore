@@ -1,0 +1,19 @@
+# interaction logs (test runs; a study would add participants' data here)
+memoryboard/logs/
+memoryboard/logs_dev/
+# keys stay out of the repository
+.openrouter_key
+*.key
+.env
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+# system
+.DS_Store
+__pycache__/

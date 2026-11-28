@@ -1,0 +1,95 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{booktabs}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+\title{Memory Board: Direct Manipulation of an Embodied Assistant's Fading Memory}
+
+\author{Jianxin You}
+\affiliation{%
+  \institution{Universit\'e de Montr\'eal / Mila}
+  \city{Montr\'eal}
+  \country{Canada}}
+% Add teammates here:
+% \author{...}
+% \affiliation{\institution{...}\city{...}\country{...}}
+
+\begin{abstract}
+An assistant that acts in a home or a workplace has to remember orders, where objects are and what people told it. This memory goes stale, because the world keeps changing while the assistant is busy elsewhere, and recent benchmarks show that agents go on acting on outdated memories without noticing~\cite{whenmemorylies,guo2026survey}, while the user has no way to see what the assistant remembers. We propose Memory Board, an interface built on the metaphor of a shared whiteboard that shows an embodied assistant's memory. Orders and remembered object locations are cards that fade as the assistant becomes less sure they still hold. The user manipulates them directly, moving, crossing out or confirming a card, and when a card has faded too much the assistant either goes to check or asks the user through a small widget on the card. This puts the old tension between direct manipulation and interface agents in a new setting: should the person or the agent maintain the agent's memory? We plan a within-subjects study in a simulated environment that compares a plain chat log, the board with fading and direct manipulation, and the board with agent-generated widgets, measuring errors, interruptions, trust and workload. The study should tell designers how to expose an agent's uncertain memory without turning the user into its clerk.
+\end{abstract}
+ 
+\maketitle
+
+\section{Introduction}
+
+Suppose an assistant is told ``move the laundry to the dryer in twenty minutes'' and, a bit later, ``cancel that, take the trash out first''. To get this right it has to remember what it was told and what it has seen, and both kinds of memory decay. Objects get moved while the assistant is in another room, and orders get changed by people. Current agent memories do not account for this. An entry, once written, is treated as true until some new observation overwrites it. The most recent large survey of multimodal agent memory lists ``maintaining up-to-date memory'' as an open problem and points out that a timestamp only records when something was observed, not how long it stays true~\cite{guo2026survey}. Empirically, vision-language agents that navigate on stale spatial memory fail about twice as often as agents that audit it first~\cite{whenmemorylies}, and agents given deferred or cancelled instructions often execute the cancelled ones or forget the deferred ones~\cite{pmbench}. The user sees none of this until something goes wrong, because the memory sits in a chat log or a database.
+
+There is some prior work on showing an agent's memory to its user, but it does not quite cover this case. Memory Sandbox and Memolet let users of chat assistants view, edit and reuse memories as objects~\cite{memorysandbox2023,yen2024memolet}, and interview studies report that users have inaccurate mental models of what an agent retains and would like to see and control it~\cite{jones2025expectations,chen2026chatgptmemory}. Those memories do not age, however, and no agent acts on them. A robot that kept a profile of each child it met had about half of it outdated a year later, and the children had no way to check or fix it~\cite{malnatsky2026hri}. Agents that ask for help usually do so because an instruction is ambiguous~\cite{yield2026}, not because a memory might have expired, and they ask in text.
+
+Memory Board (Figure~\ref{fig:board}) is our attempt to make the memory visible and editable. The assistant is a language-model agent; the board is an interface to that model's memory, not to the robot's low-level controls. For the interface we borrowed a familiar object, the shared whiteboard found in kitchens, labs and hospital wards, where tasks, places and times get written up and crossed out. Following the literature on interface metaphors~\cite{neale1997metaphors,carroll1982metaphor}, we wrote down the mapping explicitly (Table~\ref{tab:metaphor}) and kept one mismatch on purpose: a real whiteboard never changes by itself, whereas on Memory Board a card fades as the assistant's confidence that it still holds goes down. We kept it because it tells the user that the memory is a belief and not a record. A card can fade for two reasons, and we plan to show them differently. The assistant may not have seen the object clearly in the first place, which we show as a blurred card. Or enough time may have passed for the world to have changed, which we show as fading ink. How fast the ink fades depends on the kind of memory: a mug moves more often than a wall. Cards are reified memories in the sense of Beaudouin-Lafon and Mackay~\cite{beaudouinlafon2000reification,beaudouinlafon2000instrumental}: the user acts on them with a few instruments, dragging a card to reschedule it, crossing it out to cancel, tapping it to confirm. That makes the board a form of direct manipulation~\cite{shneiderman1983direct}, and it brings up the old tension between direct manipulation and interface agents~\cite{shneiderman1997dmvsagents}, where we need both sides. The agent can refresh a faded card on its own by going to look, or it can ask the user by attaching a small generated widget to the card (``still due at 10:40? \textit{yes / move / cancel}''), close in spirit to generated controls~\cite{words2widgets}. A map view next to the board shows the same beliefs in space, and orders are entered on the board's timeline instead of being typed, following work on input visualization~\cite{bressa2024input}.
+
+\begin{table}[t]
+\caption{The metaphor mapping and the one mismatch we kept.}
+\label{tab:metaphor}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Shared whiteboard & Memory Board \\
+\midrule
+A line for a task & A card: order, place, time, source \\
+Writing a line & The assistant storing a memory \\
+Crossing a line out & Cancelling; the assistant must not act on it \\
+Erasing and rewriting & Rescheduling by dragging the card \\
+A sticky note & A question the assistant attaches to a card \\
+Ink does not change & \textbf{Mismatch:} cards fade as confidence decays \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\draw[rounded corners,fill=gray!5] (0,0) rectangle (8.2,2.5);
+\node[anchor=north west,font=\small\bfseries] at (0.15,2.45) {MEMORY BOARD};
+\node[anchor=north west,font=\small\bfseries] at (5.4,2.45) {MAP};
+\node[draw,fill=white,rounded corners,text width=4.6cm,align=left,anchor=north west,inner sep=2pt] at (0.15,2.08) {\textbf{Laundry} to the dryer, 10:40 \hfill \textit{user}};
+\node[draw,fill=white,rounded corners,text width=4.6cm,align=left,anchor=north west,inner sep=2pt,text=gray!60] at (0.15,1.58) {\textbf{Trash} out, 10:30 \hfill \textit{user}};
+\draw[gray!60,thick] (0.3,1.3) -- (4.9,1.5);
+\node[draw,fill=white,rounded corners,text width=4.6cm,align=left,anchor=north west,inner sep=2pt,text=gray!35] at (0.15,1.08) {\textbf{Keys} on the kitchen table \hfill \textit{seen 9:50}};
+\node[draw=orange!80!black,fill=orange!10,rounded corners,anchor=north west,text width=3.1cm,align=left,inner sep=2pt] at (1.65,0.6) {still there? \;\textit{yes} \;\textit{go check} \;\textit{no}};
+\draw[thick] (5.4,0.2) rectangle (8.0,2.1);
+\draw (5.4,1.15) -- (8.0,1.15); \draw (6.7,0.2) -- (6.7,2.1);
+\node at (6.05,1.65) {kitchen}; \node at (7.35,1.65) {bedroom};
+\node[text=gray!35] at (6.05,0.65) {keys?}; \node[draw,circle,inner sep=1pt] at (7.35,0.65) {bot};
+\end{tikzpicture}
+\caption{Sketch of Memory Board: a fresh card, a card crossed out by the user, and a faded card with the assistant's confirmation widget. The map shows the same beliefs.}
+\label{fig:board}
+\end{figure}
+
+We plan a within-subjects study with three conditions: a chat log as the baseline, the board with fading and direct manipulation, and the board with agent-generated confirmation widgets. Participants supervise a language-model-driven assistant in a simulated environment for about twenty minutes while doing a secondary task; they give and change orders and the assistant carries them out. We have not settled the testbed yet: either a household built in Minecraft, where the memory holds deferred and cancelled orders, or a physics-based household simulator, where it holds the user's safety rules and corrections. In both, people change what the assistant was told and the world can invalidate what it saw. We will measure missed and wrongly executed orders, interruptions, trust and workload (NASA-TLX), and we will log which cards participants edit themselves and which they leave to the agent. We expect three things. Fading should reduce wrongly executed orders compared with the chat log. The widgets should cut the time and the interruptions needed to settle a doubtful card. And participants should adjust their trust card by card, following the fading, instead of trusting or distrusting the assistant as a whole~\cite{lee2004trust,amershi2019guidelines}. The main risk we see is that fading cards become noise if too many fade at once; the thresholds for fading and for asking will need piloting.
+
+\section{Related Work}
+
+\subsection{Metaphors and Direct Manipulation for AI Systems}
+Interface metaphors give users a ready-made model of an unfamiliar system. The guidance in the literature is to make the mapping explicit and to deal with its mismatches instead of hiding them~\cite{neale1997metaphors}. Direct manipulation~\cite{shneiderman1983direct} and its tension with autonomous agents~\cite{shneiderman1997dmvsagents} have come back with language models; DirectGPT, for instance, lets users edit a model's output by manipulating it instead of writing prompts~\cite{masson2024directgpt}. We apply both to the agent's memory and use the fading ink to communicate uncertainty.
+
+\subsection{User-Facing Agent Memory}
+Several recent systems expose an agent's memory to its user. Memory Sandbox treats conversational memories as objects that can be viewed, edited and deleted~\cite{memorysandbox2023}. Memolet reifies them so that they can be reused across conversations~\cite{yen2024memolet}, and RECALLbot has a chatbot tell the user what it remembers~\cite{recallbot2026}. Interview studies of ChatGPT's memory feature and of agent memory more generally find that users hold incomplete mental models and want more visibility and control~\cite{chen2026chatgptmemory,jones2025expectations}. All of this work deals with memories that do not age and with agents that do not act. Memory Board adds both, and tries to keep the maintenance cheap with generated controls~\cite{words2widgets}.
+
+\subsection{Agents That Ask, Interrupt and Earn Trust}
+Mixed-initiative design is about when an agent should act on its own and when it should defer~\cite{horvitz1999mixed}, and trust should be calibrated to what the system can actually do~\cite{lee2004trust}. For text-based embodied agents, the choice between accepting a correction, rejecting it, inspecting the world and asking has recently been written as an expected-loss decision~\cite{yield2026}. Our agent faces the same choice for memories that may have expired; we look at the interface side and have it ask through a widget on the card.
+
+\subsection{Stale Memory in Embodied Agents}
+Existing memory systems update an entry when new evidence arrives and leave it alone in between~\cite{guo2026survey}. Vision-language agents act on stale spatial memory without noticing~\cite{whenmemorylies}, and benchmarks with deferred and cancelled instructions document both omissions and wrongful executions~\cite{pmbench}. EvolvingNav gives a navigation agent a belief about an object's location that decays with time and gets revised by what it sees~\cite{evolvingnav}, roughly the kind of belief our cards render. None of these works puts the memory in front of a user.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs_memoryboard}
+
+\end{document}

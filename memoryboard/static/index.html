@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Board</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="cond-C">
+<div id="topbar">
+  <div class="group"><strong>Memory Board</strong><span class="note">experimenter bar</span></div>
+  <div class="group">Condition
+    <button data-cond="A" title="A: the robot's memory as a chat log">A chat</button>
+    <button data-cond="B" title="B: the board, fading ink, direct manipulation">B board</button>
+    <button data-cond="C" title="C: B plus sticky notes the robot writes">C board + notes</button>
+  </div>
+  <div class="group">Morning
+    <button data-morning="1" title="keys, plants, laundry">1</button><button data-morning="2" title="glasses, remote, trash">2</button><button data-morning="3" title="laptop, plants, laundry">3</button>
+  </div>
+  <div class="group">
+    <button id="play">Start</button>
+    <button data-speed="1">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button>
+    <span class="clock" id="clock">9:45</span>
+  </div>
+  <div class="group"><button id="reset">Reset</button><button id="autopilot" title="plays the ideal user's moves, for the demo">Autopilot</button></div>
+  <div class="spacer"></div>
+  <div class="group note" id="session"></div>
+</div>
+
+<div id="main">
+  <div id="boardwrap">
+    <div id="board"></div>
+    <div id="tray">
+      <button class="tool on" data-tool="hand" title="hand (H)"><div class="hand">&#9995;</div><div class="label">hand</div></button>
+      <button class="tool" data-tool="blue" title="blue marker (B)"><div class="marker" style="background:#1f4fb4"></div><div class="label">blue marker</div></button>
+      <button class="tool" data-tool="red" title="red marker (R)"><div class="marker" style="background:#c62828"></div><div class="label">red marker</div></button>
+      <button class="tool" data-tool="eraser" title="eraser (E)"><div class="eraser"></div><div class="label">eraser</div></button>
+      <button class="tool" data-tool="pin" title="magnets (M)"><div class="pins"><i></i><i></i><i></i></div><div class="label">magnets</div></button>
+      <button class="tool" data-tool="word" title="word magnets (W)"><div class="wordtool">ask me</div><div class="label">word magnets</div></button>
+      <div id="hint"></div>
+    </div>
+    <div id="chat">
+      <div class="head">Home robot</div>
+      <div class="log" id="chatlog"></div>
+      <form id="chatform"><input id="chatinput" placeholder="Message the robot" autocomplete="off"><button>Send</button></form>
+    </div>
+  </div>
+  <div id="housewrap">
+    <div id="house"><div class="title">The house</div></div>
+    <div id="phone"><div class="head"><span>Your phone</span><span id="phoneclock"></span></div><div class="list" id="notifs"></div></div>
+  </div>
+</div>
+
+<div id="summary"><div class="card" id="summarycard"></div></div>
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

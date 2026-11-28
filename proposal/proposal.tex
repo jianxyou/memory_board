@@ -1,0 +1,78 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+\title{Teaching a Home Robot How to React: End-User Specification and Correction of Reactive Safety Behaviour}
+
+\author{Jianxin You}
+\affiliation{%
+  \institution{Universit\'e de Montr\'eal / Mila}
+  \city{Montr\'eal}
+  \country{Canada}}
+% Add teammates here:
+% \author{...}
+% \affiliation{\institution{...}\city{...}\country{...}}
+
+\begin{abstract}
+Multimodal large language models (MLLMs) are starting to serve as the decision core of household robots, and a recent physics-grounded benchmark, ReactHuman, shows that they mishandle roughly one sudden hazard in three, reacting from fixed dispositions rather than from the scene in front of them. Because such reactions unfold in under a second, the person in the home cannot intervene while they happen. We propose that people should instead be able to \emph{teach} the robot how to react beforehand and \emph{correct} it afterwards, the way one briefs a new housemate. Our system pairs a \emph{house-rules panel}, where users state reactive preferences in plain language (``never catch a knife'', ``protect the child before the plate''), with a \emph{replay reviewer}, where users watch the robot's reaction to a hazard in simulation and mark what it should have done; corrections are distilled into rules that condition the robot's MLLM policy. A within-subjects study will compare rules, corrections, and their combination on how well the robot's reactions match users' expectations, on trust, and on workload. The study will give designers evidence on how non-experts want to govern split-second robot behaviour, a setting that current end-user programming and correction interfaces do not cover.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A robot that helps in a kitchen will sooner or later face a slipping plate, a tipping pot, or a knife rolling off the counter. Reacting well to such events is a basic requirement for deploying MLLM-driven robots at home, and it is where they currently fail. ReactHuman~\cite{reacthuman} evaluates seven MLLMs as the brain of a simulated humanoid across more than a thousand reproducible hazard scenes and finds that models mishandle about a third of them, trust appearance over motion, and act from fixed dispositions rather than from the observed scene; none of these failures shrink with model scale. Beyond accuracy, the \emph{right} reaction is often a matter of values: whether to catch the plate or step back, whether to shield a child or save a laptop. Household robots are increasingly expected to resolve such conflicts~\cite{robotvalues2026}, yet the people who live with them have no way to say what they want.
+
+Existing human-robot interaction work does not reach this setting. End-user programming lets non-experts specify task routines through blocks, sketches, demonstrations, or natural language~\cite{ajaykumar2021eup,porfirio2024goal,cocobo,imageinthat}, but it targets deliberate, repeatable tasks, not split-second responses. Language-correction methods let a person steer a robot \emph{during} execution (``no, to the right'')~\cite{cui2023notoright,shi2024yell,sharma2022correcting}, which presupposes time to speak; a reaction is over before the sentence ends. Explanation and repair interfaces address failures after the fact~\cite{rex2024,khanna2023failure}, but they explain what happened rather than let the user change what the robot will do next time.
+
+We propose to close this gap with an interface built on a simple metaphor~\cite{carroll1982metaphor}: the robot is a \emph{new housemate}. One does not supervise a housemate's reflexes; one tells them the house rules in advance and talks to them after a mistake. The system (Figure~\ref{fig:sketch}) has two parts. The \emph{house-rules panel} lets the user write reactive preferences in plain language; the robot restates each rule as it understood it, so that rule and understanding are grounded before anything happens~\cite{clark1991grounding}. The \emph{replay reviewer} shows the robot's reaction to a hazard in the ReactHuman simulator and lets the user mark it as acceptable or choose what it should have done (catch, block, dodge, call for help); the system distils these corrections into new or revised rules, which the user can inspect. Both parts feed a rule memory that conditions the MLLM policy at reaction time. In Norman's terms~\cite{norman2013design}, the rules panel narrows the gulf of execution (users can express intent about behaviour they cannot demonstrate), and the replay reviewer narrows the gulf of evaluation (users can see and judge behaviour that was too fast to observe live). Because the user sets and revises the rules, the design follows end-user development principles~\cite{lieberman2006eud}, and because the robot shows its understanding and its reasons, it aims at calibrated rather than blind trust~\cite{lee2004trust}.
+
+The planned study is within-subjects with three conditions (rules only, corrections only, both). Participants will teach the robot over a session of hazard scenes, then judge a held-out set of reactions. We will measure agreement between the robot's reaction and the participant's stated expectation, trust, perceived safety, and workload, and we will analyse which kinds of rules people write and which corrections they make most often.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 7mm,
+  box/.style={draw,rounded corners,align=center,font=\small,inner sep=4pt,minimum height=8mm},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box,fill=blue!8] (rules) {House-rules panel\\\scriptsize ``never catch a knife''};
+\node[box,fill=gray!10,right=of rules] (mem) {Rule memory};
+\node[box,fill=gray!10,right=of mem] (policy) {MLLM reaction\\policy};
+\node[box,fill=gray!10,below=of policy] (sim) {Hazard scene\\\scriptsize (ReactHuman simulator)};
+\node[box,fill=blue!8,below=of mem] (replay) {Replay reviewer\\\scriptsize ``should have dodged''};
+\draw[arr] ([yshift=-1.5mm]rules.east) -- ([yshift=-1.5mm]mem.west);
+\draw[arr,dashed] ([yshift=1.5mm]mem.west) -- ([yshift=1.5mm]rules.east);
+\draw[arr] (mem) -- (policy);
+\draw[arr] (policy) -- (sim);
+\draw[arr] (sim) -- (replay);
+\draw[arr] (replay) -- node[left,font=\scriptsize]{corrections} (mem);
+\end{tikzpicture}
+\caption{The user teaches before (house rules) and corrects after (replay). Both feed a rule memory that conditions the robot's reaction policy; the dashed arrow is the robot restating each rule as it understood it.}
+\label{fig:sketch}
+\end{figure}
+
+\section{Related Work}
+
+\subsection{End-User Programming of Robots}
+End-user robot programming aims to let people without programming skills shape robot behaviour~\cite{ajaykumar2021eup,lieberman2006eud}. Recent systems use goal-oriented specifications that leave planning to the robot~\cite{porfirio2024goal}, large language models as the programming engine~\cite{cocobo}, and edited images as instructions~\cite{imageinthat}; field studies show how people program robots on the fly in homes and workplaces~\cite{stegner2024onthefly}. Users also differ in how much autonomy they want to hand over~\cite{agency2025}. These tools specify \emph{what task} to do and \emph{in what order}. Our work borrows their principle that the user, not the developer, sets behaviour, but applies it to reactions that cannot be demonstrated step by step and must instead be governed by rules and reviewed after the fact.
+
+\subsection{Correcting Robot Behaviour with Language}
+A second line of work lets people correct a robot in natural language. Corrections can repair plans produced from ambiguous specifications~\cite{sharma2022correcting}, adjust a manipulation trajectory online~\cite{cui2023notoright}, improve a hierarchical policy on the fly~\cite{shi2024yell}, be distilled into reusable knowledge for new situations~\cite{zha2023droc}, or fix vision-language-action failures without retraining~\cite{vla2026correction}. All of these assume the person can speak while the robot acts. A reactive behaviour leaves no such window, so our corrections are given on a replay and must be turned into rules that apply the next time; the distillation step of Zha et al.~\cite{zha2023droc} is the closest technical precedent.
+
+\subsection{Explaining Failures and Calibrating Trust}
+When robots fail, explanations shape how people judge them and whether trust recovers~\cite{khanna2023failure,robotsayno2025}. REX studies which repair and explanation strategies users prefer after robot failures~\cite{rex2024}; a dataset of questions people ask household robots shows that ``why'' and ``what will you do'' dominate~\cite{robotquestions2025}; and dialogue-based explanations have been proposed for safety decisions in collaboration~\cite{dialogue2026safety}. Trust in automation should be calibrated to actual capability rather than maximised~\cite{lee2004trust}. Our replay reviewer builds on this work but reverses the direction: instead of the robot explaining itself to the user, the user tells the robot what it should have done, and the robot shows the rule it derived, so that both sides keep common ground~\cite{clark1991grounding}.
+
+\subsection{Reactive Safety in MLLM-Driven Robots}
+ReactHuman~\cite{reacthuman} provides the physics-grounded scenes, the executable reaction plans, and the metrics (reasonable, safe, physically grounded) on which our system and study are built; RobotValues~\cite{robotvalues2026} shows that household situations often pit values against each other, which is why reactions should be set by the people concerned rather than fixed by the model. Neither work puts a user in the loop; this proposal does.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
