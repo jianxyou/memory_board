@@ -17,3 +17,19 @@ memoryboard/logs_dev/
 # system
 .DS_Store
 __pycache__/
+
+# simulated-user runs (about 12 MB; regenerate with ?batch=main|threshold|wait|ideal, see memoryboard/README.md)
+memoryboard/sim/
+
+# local snapshots made before overnight runs
+backup_1201/
+backup_1202a/
+
+# course slides (410 MB, the teacher's material): keep out of the repository
+hci_pdfs/
+hci_papers/
+backup_1203/
+
+# more keys and local snapshots: keep out of the repository
+.anthropic_key
+backup_*/

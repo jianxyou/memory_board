@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Board: experimenter</title>
+<style>
+  :root { --bg: #f4f2ee; --card: #fff; --text: #22252a; --muted: #6b7078; --accent: #2f6ad9; --ok: #1b7a3a; --bad: #c62828; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  .card { background: var(--card); border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.08); padding: 16px 18px; margin-bottom: 14px; }
+  select, button { font: inherit; font-size: 14px; padding: 5px 10px; border-radius: 6px; border: 1px solid #c9cdd2; background: #fff; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; } td, th { text-align: left; padding: 7px 6px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  a { color: var(--accent); } .ok { color: var(--ok); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; }
+  ol { margin: 6px 0 0 18px; padding: 0; font-size: 14px; line-height: 1.55; }
+  code { background: #f0f1f3; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<!-- For running the study (../../study/protocol.md): pick the participant id, open the practice and measured morning of each
+     condition in the counterbalanced order, and check that each morning was logged to the end with its questionnaire.
+     The order is computed exactly as study/session_plan.csv (all six condition orders; mornings crossed with a Latin square). -->
+<main>
+  <h1>Memory Board: run a participant</h1>
+  <div class="sub">Study protocol: <code>study/protocol.md</code>. Clock speed 0.4 (a morning takes about 9 minutes). Open each link in the main browser window; the ongoing task goes on the second screen.</div>
+  <div class="card">
+    Participant <select id="pid"></select>
+    <button id="refresh">Check logs</button>
+    <span id="status" class="sub"></span>
+  </div>
+  <div class="card">
+    <table id="plan"><thead><tr><th>#</th><th>Condition</th><th>Practice (no events)</th><th>Measured morning</th><th>Logged</th></tr></thead><tbody></tbody></table>
+    <p class="sub" style="margin:10px 0 0">Ongoing task for the second screen: <a id="ongoing" target="_blank"></a></p>
+  </div>
+  <div class="card">
+    <strong>Checklist</strong>
+    <ol>
+      <li>Consent signed; background questionnaire done; participant id written on the paper key list.</li>
+      <li>Ongoing-task page open on the second screen with this id.</li>
+      <li>For each row: read the condition's instructions (<code>study/participant_instructions.md</code>), then the practice morning with the sums running (about 3 minutes, then close the tab; ask the comprehension question), then the measured morning; do not help during it; questionnaire in the page.</li>
+      <li>After the third morning: "Check logs" shows three measured mornings ended with a questionnaire (or run <code>python3 study/analyze_study.py --check</code>). Then the interview and the debrief.</li>
+      <li>If a measured morning breaks (crash, reload), note it; the participant is replaced by P(k+18) with the same order.</li>
+    </ol>
+  </div>
+</main>
+<script>
+  const COND = { A: 'A chat', B: 'B board', C: 'C board + notes' };
+  const PERMS = ['ABC', 'ACB', 'BAC', 'BCA', 'CAB', 'CBA'];          // same order as itertools.permutations('ABC')
+  const MROWS = [[1, 2, 3], [2, 3, 1], [3, 1, 2]];
+  const pidSel = document.getElementById('pid');
+  for (let i = 1; i <= 36; i++) { const o = document.createElement('option'); o.value = o.textContent = 'P' + String(i).padStart(2, '0'); pidSel.appendChild(o); }
+  try { const last = localStorage.getItem('mb-exp-pid'); if (last) pidSel.value = last; } catch (e) { /* storage blocked */ }
+  const base = location.origin + '/';
+  function plan(pid) {
+    const i = +pid.slice(1) - 1, order = PERMS[i % 6], mo = MROWS[Math.floor(i / 6) % 3];
+    return [0, 1, 2].map(k => ({ k: k + 1, cond: order[k], morning: mo[k] }));
+  }
+  function render(logged) {
+    const pid = pidSel.value, rows = plan(pid), tb = document.querySelector('#plan tbody');
+    tb.innerHTML = '';
+    for (const r of rows) {
+      const prac = `${base}?cond=${r.cond}&morning=0&study=1&phone=1&speed=0.4&pid=${pid}-practice`;   // same speed and screen as the measured morning (phone=1: morning 0 hides the phone by default since 12/06); stop it after about 3 minutes
+      const meas = `${base}?cond=${r.cond}&morning=${r.morning}&study=1&speed=0.4&pid=${pid}`;
+      const got = (logged || []).filter(s => s.cond === r.cond && s.morning === r.morning);
+      const ok = got.some(s => s.ended && s.questionnaire);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.k}</td><td>${COND[r.cond]}</td><td><a href="${prac}" target="_blank">practice</a></td>` +
+        `<td><a href="${meas}" target="_blank">morning ${r.morning}</a></td>` +
+        `<td>${logged ? (ok ? '<span class="ok">done</span>' : got.length ? '<span class="bad">started, not finished</span>' : 'not yet') : ''}</td>`;
+      tb.appendChild(tr);
+    }
+    const on = document.getElementById('ongoing'); on.href = on.textContent = `${base}static/ongoing.html?pid=${pid}`;
+  }
+  async function refresh() {
+    const pid = pidSel.value;
+    try { localStorage.setItem('mb-exp-pid', pid); } catch (e) { /* storage blocked */ }
+    try {
+      const r = await fetch('/api/sessions?pid=' + encodeURIComponent(pid)); const s = await r.json();
+      render(s); document.getElementById('status').textContent = s.length + ' logged session(s) for ' + pid;
+    } catch (e) { render(null); document.getElementById('status').textContent = 'could not read the logs (is the server running?)'; }
+  }
+  pidSel.onchange = refresh; document.getElementById('refresh').onclick = refresh;
+  render(null); refresh();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 // you change its memory by typing.
 import { fmt, OBJECTS, SPOTS, isAre } from './world.js';
 
-let logEl, inputEl, api;
+let logEl, inputEl, api, lastWho = null, waitingEl = null, placeholder0 = null;
 export function initChat(log, form, input, a) {
   logEl = log; inputEl = input; api = a;
   logEl.innerHTML = '';
@@ -14,16 +14,22 @@ export function initChat(log, form, input, a) {
     await api.send(text);
   };
 }
-export function msg(who, text, t, ask = false) {
+// ask: the robot's question, marked as one and shown as waiting until the person writes back;
+// doubt: a remembered entry the robot no longer trusts (in "what do you remember?"), tagged "not sure"
+export function msg(who, text, t, ask = false, opt = {}) {
   if (!logEl) return;
   const el = document.createElement('div');
-  el.className = 'msg ' + who + (ask ? ' ask' : '');
+  el.className = 'msg ' + who + (ask ? ' ask waiting' : '') + (who === lastWho ? ' cont' : '') + (opt.doubt ? ' doubt' : '');
   el.textContent = text;
+  if (opt.doubt) { const d = document.createElement('span'); d.className = 'doubttag'; d.textContent = 'not sure'; el.appendChild(d); }
   const tm = document.createElement('span'); tm.className = 't'; tm.textContent = fmt(t); el.appendChild(tm);
-  logEl.appendChild(el);
+  logEl.appendChild(el); lastWho = who;
+  if (inputEl && placeholder0 == null) placeholder0 = inputEl.placeholder;
+  if (ask) { if (waitingEl) waitingEl.classList.remove('waiting'); waitingEl = el; if (inputEl) inputEl.placeholder = 'Answer the robot\u2019s question'; }
+  if (who === 'user' && waitingEl) { waitingEl.classList.remove('waiting'); waitingEl = null; if (inputEl) inputEl.placeholder = placeholder0; }
   logEl.scrollTop = logEl.scrollHeight;
 }
-export function clearChat() { if (logEl) logEl.innerHTML = ''; }
+export function clearChat() { if (logEl) logEl.innerHTML = ''; lastWho = null; waitingEl = null; if (inputEl && placeholder0 != null) inputEl.placeholder = placeholder0; }
 
 // what the robot says about its own events (the same events that change the board in B and C)
 export function narrate(ev, t) {
@@ -43,6 +49,8 @@ export function narrate(ev, t) {
     case 'abandon': return `OK, I stopped "${ev.text}".`;
     case 'watered': return 'Watered the plants.';
     case 'wait': return `Waiting until ${fmt(ev.until)}.`;
+    case 'postpone': return `OK, "${ev.text}" later, at ${fmt(ev.due)}.`;            // 12/07 (L1)
+    case 'hold': return `I stopped "${ev.text}". I'll wait for you.`;
     default: return null;
   }
 }

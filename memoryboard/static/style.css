@@ -1,4 +1,8 @@
-@font-face { font-family: 'Caveat'; src: url('fonts/Caveat-400.woff2') format('woff2'); font-weight: 400 700; }
+/* Memory Board, 11/30 look ("studio"): a quiet page and a real whiteboard. Handwriting and marker ink only on the board;
+   the house is a measured plan (the world), the board's sketch is the robot's belief; experimenter controls in a drawer.
+   look=classic loads style-classic.css (the 11/29 version). */
+@font-face { font-family: 'Caveat'; src: url('fonts/Caveat-400.woff2') format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Caveat'; src: url('fonts/Caveat-600.woff2') format('woff2'); font-weight: 600 700; }
 @font-face { font-family: 'Kalam'; src: url('fonts/Kalam-400.woff2') format('woff2'); font-weight: 400; }
 @font-face { font-family: 'Kalam'; src: url('fonts/Kalam-700.woff2') format('woff2'); font-weight: 700; }
 @font-face { font-family: 'Patrick Hand'; src: url('fonts/PatrickHand-400.woff2') format('woff2'); font-weight: 400; }
@@ -6,177 +10,750 @@
 :root {
   --ink-user: #1f4fb4;      /* blue marker: what you wrote */
   --ink-robot: #1d1d1f;     /* black marker: what the robot saw */
-  --ink-other: #1b7a3a;     /* green marker: what someone else told the robot */
+  --ink-other: #0a716c;     /* teal marker: what someone else told the robot (kept apart from red under colour-vision deficiency); 12/03: darker, fresh teal ink 4.7:1 on the board (was #0b7a75, 4.3:1) */
   --ink-red: #c62828;       /* red marker: urgent */
-  --board: #fbfbf8;
-  --frame: #b9bec4;
-  --frame-dark: #8d939a;
-  --sticky: #fff2a8;
-  --sticky-edge: #e8d76a;
-  --page: #e9e7e2;
-  --text: #22252a;
-  --muted: #6b7078;
-  --house-floor: #f4efe6;
-  --house-wall: #5b5148;
-  --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --board: #fbfbf9;
+  --sticky: #fff3a6;
+  --sticky-edge: #e9d76c;
+  --page: #e8e5de;
+  --panel: #fdfcfa;
+  --line-soft: rgba(40, 34, 28, .08);
+  --text: #23262b;
+  --muted: #72767c;
+  --dark: #25282e;
+  --ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
   --hand: 'Kalam', 'Patrick Hand', 'Caveat', cursive;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--page); color: var(--text); font-family: var(--ui); }
-body { display: flex; flex-direction: column; overflow: hidden; }
+html, body { margin: 0; height: 100%; background: var(--page); color: var(--text); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
+body { display: flex; flex-direction: column; overflow: hidden;
+  background: radial-gradient(ellipse 80% 60% at 30% 0%, #efece6, var(--page) 70%); }
 button { font-family: inherit; }
 
-/* experimenter bar */
-#topbar { display: flex; align-items: center; gap: 14px; padding: 6px 14px; background: #2b2f36; color: #e8e8e8; font-size: 13px; flex-wrap: wrap; }
+/* ---------------- header: what a participant needs (the clock, start); the experimenter's controls in a drawer ---------------- */
+#topbar { position: relative; display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 20px; flex: none; z-index: 80; }
 #topbar .group { display: flex; align-items: center; gap: 6px; }
-#topbar button { background: #3d434c; color: #eee; border: 1px solid #555c66; border-radius: 5px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
-#topbar button.on { background: #e8e8e8; color: #222; }
-#topbar .clock { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; min-width: 48px; }
+#topbar .brand { gap: 10px; }
+#topbar .brand strong { font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+#topbar .brand .note { display: none; }
+/* the logo: a small whiteboard with two lines of ink and a magnet */
+#topbar .logo { position: relative; width: 28px; height: 20px; border-radius: 3px; background:
+    linear-gradient(90deg, var(--ink-user) 0 100%) 5px 6px / 12px 2px no-repeat,
+    linear-gradient(90deg, var(--ink-robot) 0 100%) 5px 11px / 8px 2px no-repeat,
+    linear-gradient(90deg, rgba(29,29,31,.35) 0 100%) 15px 11px / 6px 2px no-repeat,
+    #fff; box-shadow: 0 0 0 2px #b8bdc3, 0 3px 4px -1px rgba(0,0,0,.3); }
+#topbar .logo::after { content: ''; position: absolute; right: 3px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a9b0b9, #2b2f36 60%); }
+#topbar .dayline { color: var(--muted); font-size: 13px; padding-left: 12px; border-left: 1px solid rgba(0,0,0,.12); }
 #topbar .spacer { flex: 1; }
-#topbar .note { color: #aab; }
+#topbar .clockgroup { gap: 12px; }
+#topbar .clock { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 600; letter-spacing: -.02em; min-width: 58px; text-align: right; }
+#play { background: var(--dark); color: #fff; border: none; border-radius: 999px; padding: 7px 18px 7px 30px; font-size: 13px; font-weight: 600; cursor: pointer; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+#play::before { content: ''; position: absolute; left: 14px; top: 50%; margin-top: -5px; border-left: 8px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+#play.running::before { border: none; width: 3px; height: 10px; margin-top: -5px; background: #fff; box-shadow: 5px 0 0 #fff; left: 13px; }
+#play:hover { background: #3a3e46; }
+#exptoggle { background: none; border: 1px solid transparent; color: var(--muted); font-size: 12px; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+#exptoggle:hover, #topbar.open #exptoggle { background: rgba(0,0,0,.05); border-color: rgba(0,0,0,.08); color: var(--text); }
+#expdrawer { display: none; position: absolute; top: 48px; right: 16px; flex-direction: column; gap: 10px; padding: 14px 16px; min-width: 360px;
+  background: #24272d; color: #d9dbde; border-radius: 12px; box-shadow: 0 18px 40px rgba(0,0,0,.35); font-size: 12px; }
+#topbar.open #expdrawer { display: flex; }
+#expdrawer .group { justify-content: flex-start; }
+#expdrawer .group > button { background: #3a3f47; color: #eee; border: 1px solid #4b515a; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+#expdrawer .group > button.on { background: #eceef0; color: #1d1f23; border-color: #eceef0; }
+#expdrawer .drawertitle { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9aa0a7; }
+#expdrawer .cond, #expdrawer .morn, #expdrawer .speeds { display: grid; grid-template-columns: 76px auto auto auto; gap: 6px; align-items: center; }
+#expdrawer .note { color: #8f949b; font-size: 11px; }
+body.study #exptoggle, body.study #expdrawer { display: none !important; }
 
-#main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; padding: 12px 14px 14px; min-height: 0; }
+#main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(340px, 1fr); gap: 20px; padding: 6px 20px 18px; min-height: 0; }
 
 /* ---------------- the whiteboard ---------------- */
 #boardwrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
 #board {
-  position: relative; flex: 1; min-height: 0; border-radius: 6px;
+  position: relative; flex: 1; min-height: 0; border-radius: 9px;
+  border: 13px solid transparent;
+  /* a used whiteboard (a sheen, faint ghosts of old wiping, a fine grain) inside a brushed aluminium frame */
   background:
-    linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.55) 42%, rgba(255,255,255,0) 54%),
-    radial-gradient(ellipse at 20% 10%, #ffffff 0%, var(--board) 60%, #f1f2ee 100%);
-  border: 14px solid var(--frame);
-  border-image: linear-gradient(180deg, #d6dade, var(--frame) 40%, var(--frame-dark)) 1;
-  box-shadow: 0 2px 0 #7f858c, 0 10px 24px rgba(0,0,0,.18), inset 0 0 40px rgba(0,0,0,.035);
+    linear-gradient(112deg, rgba(255,255,255,0) 28%, rgba(255,255,255,.6) 40%, rgba(255,255,255,0) 52%) padding-box,
+    radial-gradient(ellipse 30% 6% at 26% 80%, rgba(120,128,136,.05), rgba(120,128,136,0) 70%) padding-box,
+    radial-gradient(ellipse 22% 5% at 72% 34%, rgba(120,128,136,.035), rgba(120,128,136,0) 70%) padding-box,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.47  0 0 0 0 0.5  0 0 0 .045 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>") padding-box,
+    radial-gradient(ellipse at 18% 8%, #ffffff 0%, var(--board) 55%, #f0f1ed 100%) padding-box,
+    linear-gradient(180deg, #eef0f2 0%, #c9ced3 18%, #b3b9bf 60%, #9da3a9 100%) border-box;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,.16), inset 0 0 0 1px rgba(0,0,0,.06), 0 1px 0 1px rgba(90,96,104,.35), 0 18px 34px -14px rgba(40,34,28,.45);
   overflow: hidden; touch-action: none; user-select: none;
 }
-#board .heading { position: absolute; font-family: var(--hand); font-weight: 700; font-size: 22px; color: var(--ink-robot); letter-spacing: .5px; }
-#board .heading u { text-decoration: none; border-bottom: 2px solid currentColor; border-radius: 40% 60% 30% 70% / 3px; padding-bottom: 1px; }
-#board .datestamp { position: absolute; right: 18px; top: 8px; font-family: var(--hand); font-size: 20px; color: var(--ink-robot); opacity: .85; }
+#board .heading { position: absolute; font-family: var(--hand); font-weight: 700; font-size: 22px; color: var(--ink-robot); letter-spacing: .6px; filter: url(#mb-ink); }
+#board .heading u { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2.4px no-repeat; padding-bottom: 3px; border-radius: 2px; }
+#board .heading.sub { font-weight: 400; font-size: 16px; color: #4a4e55; }
+#board .heading.sketchsub { font-weight: 400; font-size: 13.5px; color: #6b7078; letter-spacing: .2px; pointer-events: none; }
+#board .datestamp { position: absolute; right: 26px; top: 12px; font-family: var(--hand); font-size: 20px; color: var(--ink-user); opacity: .85; transform: rotate(-2deg); pointer-events: none; filter: url(#mb-ink); }
 #board svg.ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#board svg.ink.top { z-index: 6; overflow: visible; }      /* 12/06: your strokes, above the lines, strips and magnets (under the notes) */
 
-.line { position: absolute; font-family: var(--hand); font-size: 19px; line-height: 1.15; white-space: nowrap; padding: 1px 6px 1px 4px; border-radius: 4px; cursor: default; transition: opacity .6s linear, filter .6s linear; }
-.line .when { display: inline-block; width: 52px; }
-.line .meta { font-size: 13px; opacity: .8; margin-left: 6px; }
+.line { position: absolute; font-family: var(--hand); font-size: 19.5px; line-height: 1.15; white-space: nowrap; padding: 1px 6px 1px 4px; border-radius: 5px; cursor: default; transition: opacity .6s linear; transform-origin: 0 50%; -webkit-text-stroke: .3px currentColor; }
+.line .meta, .line .tick { -webkit-text-stroke: 0; }
+.line .when { display: inline-block; width: 54px; }
+.line .meta { font-size: 13px; opacity: .82; margin-left: 7px; }
 .line.user { color: var(--ink-user); }
 .line.robot { color: var(--ink-robot); }
 .line.other { color: var(--ink-other); }
 .line.red { color: var(--ink-red); }
-.line.cancelled .txt { text-decoration: line-through; text-decoration-thickness: 2px; }
+.line .strike { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .line.done .tick { display: inline; }
-.line .tick { display: none; color: var(--ink-robot); font-weight: 700; margin-left: 6px; }
+.line .tick { display: none; color: var(--ink-robot); font-weight: 700; margin-left: 6px; font-size: 14px; }
+.line .txt { display: inline-block; }
 .line.hover-hint { background: rgba(31,79,180,.06); }
-.line.active-task::before { content: ''; position: absolute; left: -12px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; background: var(--ink-red); animation: pulse 1.2s infinite; }
+.line:focus-visible { outline: 2px solid var(--ink-user); outline-offset: 2px; }
+.line.active-task::before { content: ''; position: absolute; left: -16px; top: 50%; width: 12px; height: 12px; margin-top: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 36% 45%, #9fe3ff 0 1.4px, transparent 1.8px), radial-gradient(circle at 64% 45%, #9fe3ff 0 1.4px, transparent 1.8px), #2b2f36;
+  box-shadow: 0 0 0 3px rgba(43,47,54,.12); animation: pulse 1.6s infinite; }
 .line.unknown .txt { font-style: italic; }
-@keyframes pulse { 50% { opacity: .2; } }
-.smudge { position: absolute; font-family: var(--hand); font-size: 19px; color: #9aa0a6; opacity: .16; filter: blur(1.6px); pointer-events: none; white-space: nowrap; }
+@keyframes pulse { 50% { opacity: .25; } }
+.line.where { font-size: 18px; }
+.line.where .meta { font-size: 12.5px; }
+.line .was { text-decoration: line-through; text-decoration-thickness: 1.5px; opacity: .55; font-size: .82em; margin-right: 2px; cursor: pointer; }   /* tap with the hand: back to it */
+.line .was:hover { opacity: .85; }
+/* a where line starts with a dot in the thing's colour, the same as on its magnet on the sketch */
+.line .wdot { display: none; }
+.line.where .wdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 6px 0 1px; vertical-align: 2px; background: var(--dot, #888); box-shadow: inset 0 -1px 1px rgba(0,0,0,.25); }
+/* a to-do after the end of the ruler waits at its bottom: an arrow and its time */
+.line.beyond .when { width: auto; margin-right: 8px; }
+.line .meta .was { font-size: 13px; opacity: .75; }
+.line .meta .was::before { content: 'was '; text-decoration: none; display: inline-block; margin-right: 3px; }
+.line .meta .plan { font-size: 12.5px; color: #5f646b; margin-left: 6px; }
+.line:not(.where) .meta { color: #5f646b; }   /* what the robot predicts about a to-do is the robot's, not the writer's ink */
+.line.wrapmeta .meta { display: block; width: fit-content; margin: 0 0 0 60px; font-size: 12.5px; line-height: 1.1; }
+.line.wrapmeta .meta .plan:first-child { margin-left: 0; }
+.line.wrapmeta.done .tick { display: block; width: fit-content; margin: 0 0 0 60px; font-size: 13px; line-height: 1.1; }
+.line .meta .plan.late { color: #2b2f36; font-weight: 700; }   /* dark, not red: red ink means urgent and nothing else */
+/* the robot doubts this line (below its own doubt threshold): a hand-written "?" after the words, in the line's own ink */
+.line .dq { display: inline-block; font-weight: 700; font-size: 1.12em; line-height: 1; margin-left: 4px; transform: rotate(9deg) translateY(-1px); }
+.line .dq:empty { display: none; }
+/* 12/06 (Part A): each to-do sits on a magnetic strip you can write on. The strip is its own element under the line, so the
+   ink fades and the strip does not; the hand lifts it (a bigger shadow) and sets it down at the new time */
+.strip { position: absolute; pointer-events: none; transform-origin: 0 50%; border-radius: 3px 4px 4px 3px;
+  background: linear-gradient(180deg, #ffffff 0, #fdfcf9 55%, #f3f1eb 100%);
+  border: 1px solid #d8d3c6; border-left: 4px solid #7d848c;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 1px rgba(0,0,0,.07), 0 3px 5px -2px rgba(0,0,0,.26);
+  transition: box-shadow .18s ease-out; }
+.strip.lifted { box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 3px rgba(0,0,0,.10), 0 12px 18px -6px rgba(0,0,0,.36); }
+.line.lifted { cursor: grabbing; }
+.line:not(.where) { padding-left: 8px; }      /* the words clear the strip's dark magnetic end */
+/* your tick, in your own ink, where you drew it (on a line, on a to-do's strip, or on a thing's magnet) */
+.line svg.utick, .magnet svg.utick { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.line.udone .tick { color: var(--ink-user); font-weight: 400; font-size: 12.5px; }      /* "you, 10:05", after your tick (board.js sets the gap) */
+/* brushing: the line about the thing pointed at, as if gone over with a highlighter */
+.line.hl { background: linear-gradient(180deg, transparent 52%, rgba(255,212,0,.42) 52%, rgba(255,212,0,.42) 92%, transparent 92%); }
 
-.timeruler { position: absolute; font-family: var(--hand); font-size: 13px; color: #8b9097; pointer-events: none; }
-.timeruler .tick { position: absolute; left: 0; transform: translateY(-50%); }
-.timeruler .bar { position: absolute; left: 34px; top: 0; bottom: 0; width: 1.5px; background: #c7cbd0; border-radius: 2px; }
-.nowmark { position: absolute; height: 0; border-top: 2px dashed rgba(198,40,40,.55); pointer-events: none; }
-.nowmark span { position: absolute; right: -2px; top: -17px; font-family: var(--hand); font-size: 13px; color: var(--ink-red); }
+/* a rubbed-out line: a grey cloud with the ghost of the writing still in it */
+.smudge { position: absolute; font-family: var(--hand); font-size: 19px; color: rgba(118,126,134,.3); filter: url(#mb-smudge); pointer-events: auto; white-space: nowrap; cursor: default; padding: 0 4px; }
+.smudge::before { content: ''; position: absolute; inset: -4px -14px -2px -10px; border-radius: 45% 55% 50% 50% / 60% 50% 50% 40%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(150,157,164,.20), rgba(150,157,164,.10) 60%, rgba(150,157,164,0)),
+              repeating-linear-gradient(174deg, rgba(140,147,154,.20) 0 1.5px, rgba(140,147,154,0) 1.5px 4px); }
+.smudge:hover { color: rgba(90,98,106,.6); }
 
-.pin { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a80, #c62828 65%, #8e1b1b); box-shadow: 0 2px 3px rgba(0,0,0,.35); pointer-events: none; }
+/* the time ruler and the "now" mark (an instrument: drag it down to see the board as it will fade): a dark round magnet on
+   the ruler with "now" written beside it; the span (word and magnet) is the handle, its magnet centred on the ruler */
+.nowmark { position: absolute; height: 0; pointer-events: none; --g0: 0px; --g1: 0px; }
+.nowmark::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; border-top: 1.5px dashed rgba(43,47,54,.42);
+  -webkit-mask: linear-gradient(90deg, #000 var(--g0), transparent var(--g0), transparent var(--g1), #000 var(--g1)); mask: linear-gradient(90deg, #000 var(--g0), transparent var(--g0), transparent var(--g1), #000 var(--g1)); }
+.nowmark span { position: absolute; left: 0; top: 0; transform: translate(calc(-100% + 9px), -50%); display: flex; align-items: center; gap: 4px; padding: 4px 0 4px 4px;
+  font: 700 15px/1 var(--hand); color: #2b2f36; pointer-events: auto; cursor: ns-resize; user-select: none; white-space: nowrap; }
+.nowmark span b { font-weight: 700; }
+.nowmark .nowmag { display: block; width: 18px; height: 18px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 34% 28%, #9aa1aa 0, #4a5059 30%, #2b2f36 60%, #15171b 100%);
+  box-shadow: 0 1px 0 rgba(0,0,0,.25), 1px 3px 4px rgba(0,0,0,.32), inset 0 -2px 2px rgba(0,0,0,.25); }
+.nowmark span:hover .nowmag { box-shadow: 0 0 0 3px rgba(43,47,54,.15), 1px 3px 4px rgba(0,0,0,.32), inset 0 -2px 2px rgba(0,0,0,.25); }
+.nowmark.future::before { border-top: 2px dotted rgba(31,79,180,.7); -webkit-mask: none; mask: none; }
+.nowmark.future span { left: auto; right: 0; transform: none; top: -22px; color: var(--ink-user); display: block; font: 14px var(--hand); pointer-events: none; padding: 0; }
+/* 12/06 (Part D, agent S3). D4: the preview line and its label stay readable where a to-do's strip is in the way; a to-do the
+   plan has done by then carries a pencil tick before "plan ~". D2a: a magnet whose where line changed place glides there. */
+.nowmark.future { z-index: 4; }
+.nowmark.future span { background: rgba(252,251,247,.9); padding: 0 5px; border-radius: 3px; }
+.line .meta .plan.bythen { color: #4a4f56; }
+.magnet.glide:not(.dragging):not(.ghost) { transition: left .7s cubic-bezier(.3,.1,.3,1), top .7s cubic-bezier(.3,.1,.3,1), opacity .6s linear, transform .5s ease-out; z-index: 13; }
 
-/* the sketched floor plan on the board */
-.magnet { position: absolute; transform: translate(-50%, -50%); padding: 1px 7px 2px; border-radius: 12px; font-family: var(--ui); font-size: 11px; font-weight: 600; color: #fff; box-shadow: 0 2px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35); cursor: grab; white-space: nowrap; transition: opacity .6s linear; }
-.magnet.dragging { cursor: grabbing; box-shadow: 0 6px 10px rgba(0,0,0,.3); z-index: 20; transition: none; }
-.magnet.loose { outline: 1.5px dashed rgba(0,0,0,.35); outline-offset: 1px; }
-.magnet.robotmag { background: #33373d; cursor: default; border-radius: 4px; }
+/* round magnets that keep a line fresh: dark, as the ruler's now magnet (red ink means urgent and nothing else) */
+.pin { position: absolute; width: 20px; height: 20px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 34% 28%, #9aa1aa 0, #4a5059 30%, #2b2f36 60%, #15171b 100%);
+  box-shadow: 0 1px 0 rgba(0,0,0,.25), 1px 4px 5px rgba(0,0,0,.32), inset 0 -2px 2px rgba(0,0,0,.25); }
 
-/* sticky notes from the robot */
-.sticky { position: absolute; width: 190px; padding: 9px 10px 10px; background: var(--sticky); border-bottom: 2px solid var(--sticky-edge); box-shadow: 0 5px 10px rgba(0,0,0,.18); font-family: var(--hand); font-size: 16px; color: #3a3320; transform-origin: 50% 0; animation: stickon .35s ease-out; z-index: 15; }
-.sticky .from { font-size: 12px; color: #7d7148; margin-bottom: 2px; cursor: move; }
-.sticky .q { line-height: 1.2; margin-bottom: 7px; }
-.sticky .opts { display: flex; flex-wrap: wrap; gap: 5px; }
-.sticky .opts button { font-family: var(--hand); font-size: 15px; background: rgba(255,255,255,.55); border: 1.5px solid #6e6440; border-radius: 6px 9px 7px 8px; padding: 1px 8px; cursor: pointer; color: #3a3320; }
-.sticky .opts button:hover { background: #fff; }
+/* the robot's sketch of the house: magnets where it believes things are */
+.magnet { position: absolute; transform: translate(-50%, -50%); padding: 0 8px 1px 23px; border-radius: 4px; font-family: var(--hand); font-size: 15px; line-height: 20px; color: #24272b;
+  background: linear-gradient(#fffefb, #f1eee6); border: 1px solid #cbc5b4;
+  box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 4px 6px -2px rgba(0,0,0,.32);
+  cursor: grab; white-space: nowrap; transition: opacity .6s linear, transform .5s ease-out; }
+.magnet::before { content: ''; position: absolute; left: 5px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.75) 0, rgba(255,255,255,0) 38%), var(--dot, #888);
+  box-shadow: inset 0 -2px 2px rgba(0,0,0,.28), 0 1px 1.5px rgba(0,0,0,.35); }
+/* the robot doubts where it is: the magnet hangs crooked and has slipped a little, as a loose magnet does */
+.magnet.loose { transform: translate(-50%, -50%) translateY(3px) rotate(-11deg); box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 2px 3px -1px rgba(0,0,0,.22); }
+.magnet.loose::after { content: '?'; position: absolute; right: -9px; top: -11px; font: 700 14px/1 var(--hand); color: #2b2f36; transform: rotate(11deg); pointer-events: none; }
+.magnet.dragging { cursor: grabbing; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 10px 16px rgba(0,0,0,.32); z-index: 20; transition: none; transform: translate(-50%, -50%) scale(1.08); }
+.magnet.dragging::after { display: none; }
+.magnet.robotmag { cursor: default; --dot: #2b2f36; }
+.magnet.robotmag::before { background: radial-gradient(circle at 36% 45%, #9fe3ff 0 1.5px, transparent 2px), radial-gradient(circle at 66% 45%, #9fe3ff 0 1.5px, transparent 2px), #2b2f36; }
+.magnet.robotmag::after { content: ''; position: absolute; left: 6px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: #9fe3ff; box-shadow: 0 0 4px #9fe3ff; }
+/* the robot's note asks where this thing is: its magnet pulses slowly (a static ring when animations are off) */
+.magnet.asked { box-shadow: 0 0 0 3px rgba(224,180,0,.55), 0 4px 6px -2px rgba(0,0,0,.32); animation: askpulse 2.4s ease-in-out infinite; }
+@keyframes askpulse { 0%, 100% { box-shadow: 0 0 0 2px rgba(224,180,0,.5), 0 4px 6px -2px rgba(0,0,0,.32); } 50% { box-shadow: 0 0 0 7px rgba(224,180,0,.18), 0 4px 6px -2px rgba(0,0,0,.32); } }
+.magnet.hl { box-shadow: 0 0 0 3px #ffd600, 0 0 12px 3px rgba(255,214,0,.6), 0 4px 7px -2px rgba(0,0,0,.35); z-index: 12; }
+.magnet.dragging { box-shadow: 0 12px 18px rgba(0,0,0,.3); opacity: 1 !important; outline: none; }
+
+/* sticky notes from the robot: paper, a little crooked, slapped on */
+.sticky { position: absolute; width: 192px; padding: 8px 10px 10px; font-family: var(--hand); font-size: 16px; color: #3a3320; transform-origin: 50% 0; z-index: 15;
+  background: linear-gradient(to top left, rgba(120,95,0,.10), rgba(120,95,0,0) 22%), linear-gradient(180deg, #f8e68c 0, #fbec99 20px, #fff4ae 21px, #fff6b8 100%);
+  border-radius: 1px 1px 2px 14px / 1px 1px 2px 6px;
+  box-shadow: 0 1px 1px rgba(0,0,0,.10), 2px 9px 12px -6px rgba(0,0,0,.38); animation: stickon .45s cubic-bezier(.2,.8,.3,1.1); }
+.sticky .from { font-size: 12.5px; color: #7d7148; margin-bottom: 4px; cursor: move; }
+.sticky .q { line-height: 1.2; margin-bottom: 7px; font-size: 15.5px; }
+.sticky .opts { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+/* 12/06 (Part A): each answer is a small hand-drawn box with its words; a tap or a marker tick puts a tick in the box */
+.sticky .opts button { font-family: var(--hand); font-size: 14.5px; min-height: 26px; background: none; border: none; border-radius: 4px; padding: 0 4px 0 1px; cursor: pointer; color: #3a3320;
+  display: inline-flex; align-items: center; gap: 5px; }
+.sticky .opts button:hover { background: rgba(255,255,255,.45); }
+.sticky .opts button:focus-visible { outline: 2px solid #6e6440; outline-offset: 1px; }
+.sticky .opts .box { position: relative; flex: none; width: 15px; height: 15px; border: 1.7px solid #4d4630; border-radius: 2px 3px 2px 4px / 3px 2px 4px 2px; transform: rotate(-2deg); background: rgba(255,255,255,.35); }
+.sticky .opts .box svg { position: absolute; left: -2px; top: -7px; overflow: visible; }
+.sticky .opts button:hover .box { background: #fff; }
+.sticky svg.nink { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 2; }
 .sticky input[type=range] { width: 100%; accent-color: #6e6440; }
 .sticky .rangeval { font-size: 15px; }
-.sticky.peel { animation: peel .4s ease-in forwards; }
-@keyframes stickon { from { transform: rotate(var(--rot)) translateY(-14px) scale(.96); opacity: 0; } to { transform: rotate(var(--rot)); opacity: 1; } }
-@keyframes peel { to { transform: rotate(calc(var(--rot) + 12deg)) translate(30px, -30px); opacity: 0; } }
+.sticky.peel { animation: peel .45s ease-in forwards; pointer-events: none; }     /* 12/06: a note coming off catches no stroke */
+@keyframes stickon { 0% { transform: rotate(calc(var(--rot) - 5deg)) translate(10px, -22px) scale(1.07); opacity: 0; box-shadow: 0 24px 26px -6px rgba(0,0,0,.3); }
+                     55% { opacity: 1; transform: rotate(var(--rot)) scale(.985); } 100% { transform: rotate(var(--rot)); } }
+@keyframes peel { 30% { transform: rotate(calc(var(--rot) + 4deg)) translate(4px, -4px); } to { transform: rotate(calc(var(--rot) + 14deg)) translate(34px, -34px); opacity: 0; } }
 
 .writebox { position: absolute; z-index: 30; }
-.writebox input { font-family: var(--hand); font-size: 19px; color: var(--ink-user); background: rgba(255,255,255,.8); border: none; border-bottom: 2px solid var(--ink-user); outline: none; width: 330px; padding: 1px 4px; }
+.writebox input { font-family: var(--hand); font-size: 19.5px; color: var(--ink-user); caret-color: var(--ink-user); background: transparent; border: none; border-bottom: 2px dashed rgba(31,79,180,.55); outline: none; width: 300px; padding: 1px 4px; }
+.writebox input::placeholder { color: rgba(31,79,180,.38); }
 .writebox.red input { color: var(--ink-red); border-bottom-color: var(--ink-red); }
+.writebox.wordbox input { width: 270px; color: #2d3136; border-bottom-color: #8a8470; font-size: 17px; }
 
-/* marker tray */
-#tray { position: relative; height: 64px; margin: 0 26px; background: linear-gradient(180deg, #c9cdd1, #a7adb3 60%, #8f959b); border-radius: 0 0 10px 10px; box-shadow: 0 6px 10px rgba(0,0,0,.18); display: flex; align-items: flex-end; gap: 16px; padding: 0 18px 8px; }
-.tool { position: relative; height: 40px; cursor: pointer; transition: transform .15s; background: none; border: none; padding: 0; display: flex; flex-direction: column; align-items: center; }
+/* word magnets: labelled magnet strips, the words handwritten on them */
+.wordmags { position: absolute; display: flex; gap: 5px; pointer-events: none; z-index: 5; }
+.wordmag { font-family: var(--hand); font-size: 14.5px; color: #24272b; background: linear-gradient(#fffefb, #f1eee6); border: 1px solid #c4bfae; border-bottom: 3px solid #3b3e44; border-radius: 3px;
+  padding: 0 7px; box-shadow: 0 3px 4px -1px rgba(0,0,0,.3); white-space: nowrap; transform: rotate(-1.5deg); pointer-events: auto; cursor: help; display: inline-flex; align-items: center; gap: 4px; }
+/* a small sign on each word magnet shows how the robot read the words (not "?" or a tick: those mean doubt and done) */
+.wordmag[data-effect=ask] .wsign, .wchip[data-effect=ask] .wsign { border: 1.6px solid #2b2f36; border-radius: 6px 6px 6px 1px; width: 13px; height: 10px; box-sizing: border-box; }   /* a speech bubble: ask me */
+.wordmag[data-effect=hold] .wsign, .wchip[data-effect=hold] .wsign { width: 10px; background: linear-gradient(90deg, #2b2f36 0 3px, transparent 3px 7px, #2b2f36 7px 10px); }      /* pause bars: wait for my tap */
+.wordmag[data-effect=fresh] .wsign, .wchip[data-effect=fresh] .wsign { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #9aa1aa 0, #2b2f36 60%, #15171b 100%); }   /* a small magnet: keep fresh */
+.wordmag[data-effect=none] { color: #7b7f86; background: #f4f2ec; border: 1.5px dashed #a3a6ab; border-bottom-width: 1.5px; box-shadow: none; }
+.wordmag[data-effect=none] .wsign, .wchip[data-effect=none] .wsign { display: none; }
+.wordmag .wsign, .wchip .wsign { display: inline-block; flex: none; position: relative; width: 12px; height: 11px; }
+/* the word magnets you made, kept in the tray next to the word tool (up to four): click one to pick it up */
+#wordchips { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); gap: 4px 5px; align-self: center; margin: 0 4px 0 -2px; }
+#wordchips:empty { display: none; }
+.wchip { display: inline-flex; align-items: center; gap: 4px; max-width: 108px; height: 22px; padding: 0 6px; font-family: var(--hand); font-size: 13px; color: #24272b; cursor: pointer;
+  background: linear-gradient(#fffefb, #f1eee6); border: 1px solid #c4bfae; border-bottom: 2px solid #3b3e44; border-radius: 3px; box-shadow: 0 2px 2px rgba(0,0,0,.2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wchip:hover { transform: translateY(-1px); }
+.wchip.on { outline: 2px solid #2b2f36; outline-offset: 1px; background: #fff; }
+.wchip[data-effect=none] { color: #7b7f86; background: #f4f2ec; border: 1.5px dashed #a3a6ab; box-shadow: none; }
+
+/* the key: a printed sheet held on the board by a magnet */
+.legend { position: absolute; left: 8.2%; bottom: 1.4%; padding: 6px 11px 7px; background: #fffdf8; border: 1px solid #e2ddd0; border-radius: 3px; transform: rotate(-.6deg);
+  box-shadow: 0 1px 1px rgba(0,0,0,.08), 0 6px 10px -6px rgba(0,0,0,.3); font-family: var(--hand); font-size: 13px; line-height: 1.28; color: #4a4e55; pointer-events: none; }
+.legend::before { content: ''; position: absolute; left: 50%; top: -7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #c8ced6 0, #7c8590 45%, #4a525c 100%); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+.legend b { font-weight: 700; color: #2b2f36; margin-right: 2px; }
+.legend .k { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); gap: 0 16px; }
+.legend .faded { opacity: .75; filter: url(#mb-wear2); display: inline-block; }   /* the same as a line at wear level 2 (opacity .5+.5c, c about .5) */
+.legend .dqk { display: inline-block; font-weight: 700; color: #2b2f36; transform: rotate(9deg); margin: 0 3px 0 1px; }
+.legend .blurry { filter: blur(.55px); display: inline-block; }
+.legend .mag { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 3px; background: radial-gradient(circle at 34% 28%, #9aa1aa 0, #4a5059 30%, #2b2f36 60%, #15171b 100%); }
+
+/* ---------------- the marker tray ---------------- */
+#tray { position: relative; height: 74px; margin: -3px 22px 0; flex: none; z-index: 3;
+  background: linear-gradient(180deg, #e4e7ea 0, #c9cdd2 22%, #b1b7bd 70%, #9aa0a6 100%);
+  border-radius: 0 0 14px 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 10px 18px -8px rgba(0,0,0,.4); display: flex; align-items: flex-end; gap: 8px; padding: 0 14px 8px; }
+.tool { position: relative; min-width: 64px; height: 58px; cursor: pointer; transition: transform .15s; background: none; border: none; border-radius: 10px; padding: 4px 4px 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .tool:hover { transform: translateY(-3px); }
-.tool.on { transform: translateY(-10px); }
-.tool .label { font-size: 10.5px; color: #2d3136; margin-top: 2px; font-weight: 600; letter-spacing: .2px; }
-.tool .marker { width: 74px; height: 16px; border-radius: 3px 8px 8px 3px; position: relative; box-shadow: 0 2px 2px rgba(0,0,0,.25); }
-.tool .marker::after { content: ''; position: absolute; right: -9px; top: 4px; width: 10px; height: 8px; border-radius: 0 5px 5px 0; background: inherit; filter: brightness(.7); }
-.tool .eraser { width: 58px; height: 22px; border-radius: 4px; background: linear-gradient(180deg, #4a4f57 0 55%, #e8e2d2 55%); box-shadow: 0 2px 2px rgba(0,0,0,.25); }
-.tool .hand { width: 30px; height: 26px; font-size: 22px; line-height: 26px; text-align: center; }
-.tool .pins { display: flex; gap: 3px; height: 22px; align-items: center; }
-.tool .pins i { width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a80, #c62828 65%, #8e1b1b); box-shadow: 0 1px 2px rgba(0,0,0,.35); }
-#hint { flex: 1; min-width: 0; align-self: center; margin-left: 12px; font-size: 12px; color: #2d3136; line-height: 1.3; text-align: right; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.tool.on { transform: translateY(-9px); }
+.tool.on::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #2b2f36; }
+.tool:focus-visible { outline: 2px solid #1f4fb4; outline-offset: 2px; }
+.tool .label { font-size: 11px; color: #2b2f34; margin-top: 4px; font-weight: 600; letter-spacing: .1px; white-space: nowrap; }
+.tool .marker { width: 76px; height: 17px; border-radius: 4px 9px 9px 4px; position: relative;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.28), inset 0 -4px 0 rgba(0,0,0,.18), 0 3px 3px rgba(0,0,0,.25); }
+.tool .marker::before { content: ''; position: absolute; left: 50px; top: 0; width: 5px; height: 100%; background: rgba(255,255,255,.75); }
+.tool .marker::after { content: ''; position: absolute; right: -10px; top: 4px; width: 11px; height: 9px; border-radius: 0 5px 5px 0; background: inherit; filter: brightness(.65); }
+.tool .eraser { width: 60px; height: 26px; border-radius: 5px; background: linear-gradient(180deg, #555b63 0, #3c4148 52%, #ece6d6 52%, #d9d2bf 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 3px rgba(0,0,0,.25); }
+.tool .hand { width: 34px; height: 30px; text-align: center; filter: drop-shadow(0 2px 1px rgba(0,0,0,.2)); }
+.tool .hand .emoji { display: none; }
+.tool .pins { display: flex; gap: 3px; height: 26px; align-items: center; }
+.tool .pins i { width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #9aa1aa 0, #4a5059 30%, #2b2f36 60%, #15171b 100%); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+.tool .wordtool { width: 54px; height: 24px; background: linear-gradient(#fffefb, #f1eee6); border: 1px solid #c4bfae; border-bottom: 3px solid #3b3e44; border-radius: 3px; font-family: var(--hand); font-size: 13px; line-height: 19px; color: #24272b; box-shadow: 0 3px 3px rgba(0,0,0,.25); transform: rotate(-2deg); }
+#tray .undo { align-self: center; margin-top: 4px; height: 34px; min-width: 34px; font-size: 12px; font-weight: 600; color: #2b2f34; background: rgba(255,255,255,.55); border: 1px solid rgba(60,66,74,.35); border-radius: 999px; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+#tray #help { padding: 0; width: 34px; font-size: 14px; }
+#tray .undo:hover { background: rgba(255,255,255,.9); }
+/* the hint strip: what the tool in hand would do, and what just happened (feedforward and feedback), under the tray at full width */
+#boardwrap { padding-bottom: 40px; }
+#hint { position: absolute; left: 4px; right: 4px; top: calc(100% + 6px); font-size: 13px; text-wrap: balance; color: #30343a; line-height: 1.32; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+body.cond-A #boardwrap { padding-bottom: 0; }
+#hint[data-tool]:not([data-tool=""])::before { content: attr(data-tool) "  \00b7"; font-weight: 650; color: #1d1f23; margin-right: 7px; }
+#hint[data-tool=""]::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #1f4fb4; margin-right: 8px; vertical-align: 1px; }
 
-/* chat condition */
-#chat { display: none; flex: 1; min-height: 0; flex-direction: column; background: #fff; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.12); overflow: hidden; }
-#chat .head { padding: 10px 14px; border-bottom: 1px solid #e6e6e6; font-weight: 600; font-size: 14px; }
-#chat .log { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
-#chat .msg { max-width: 78%; padding: 7px 11px; border-radius: 14px; font-size: 14px; line-height: 1.35; }
-#chat .msg.robot { align-self: flex-start; background: #eef0f3; }
-#chat .msg.robot.ask { background: #fff1c2; }
-#chat .msg.user { align-self: flex-end; background: #2f6ad9; color: #fff; }
-#chat .msg .t { display: block; font-size: 10.5px; opacity: .6; margin-top: 2px; }
-#chat form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #e6e6e6; }
-#chat input { flex: 1; font-size: 14px; padding: 8px 10px; border: 1px solid #cfd3d8; border-radius: 18px; outline: none; }
-#chat button { border: none; background: #2f6ad9; color: #fff; border-radius: 18px; padding: 0 16px; font-size: 14px; cursor: pointer; }
+/* the help sheet (12/06): a printed sheet held on the board by a magnet, like the key (no "card") */
+#helpcard { position: absolute; left: 50%; bottom: 122px; transform: translateX(-50%) rotate(-.5deg); width: min(720px, 92%); z-index: 40; background: linear-gradient(180deg, #fffefa, #fbf9f1); border: 1px solid #e4dfcf; border-radius: 2px; box-shadow: 0 1px 1px rgba(0,0,0,.08), 0 14px 26px -12px rgba(0,0,0,.38); padding: 18px 18px 14px; font-family: var(--ui); font-size: 13px; line-height: 1.4; color: #2d3136; }
+#helpcard::before { content: ''; position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #9aa1aa 0, #4a5059 30%, #2b2f36 60%, #15171b 100%); box-shadow: 0 1px 0 rgba(0,0,0,.25), 1px 3px 4px rgba(0,0,0,.32); }
+#helpcard > b { font-family: var(--hand); font-size: 17px; }
+#helpcard table { border-collapse: collapse; margin-top: 6px; width: 100%; }
+#helpcard td { padding: 4px 6px; vertical-align: top; border-bottom: 1px dashed #e4dcc0; }
+#helpcard td:first-child { white-space: nowrap; font-weight: 700; color: var(--ink-user); }
+#helpcard .sub { margin-top: 8px; font-size: 12.5px; color: #5d6168; }
+#helpcard[hidden] { display: none; }
+body.cond-A #helpcard { display: none; }
+/* 12/06: on a shorter screen the sheet is wider and its print smaller, so it stays whole under the top bar */
+@media (max-height: 940px) {
+  #helpcard { width: min(760px, 97%); bottom: 112px; padding: 14px 16px 10px; font-size: 12.2px; line-height: 1.33; }
+  #helpcard td { padding: 3px 5px; }
+  #helpcard .sub { font-size: 11.6px; margin-top: 6px; }
+}
+
+/* ---------------- condition A: the memory as a chat ---------------- */
+#chat { display: none; flex: 1; min-height: 0; flex-direction: column; background: var(--panel); border-radius: 16px; box-shadow: 0 0 0 1px var(--line-soft), 0 16px 32px -16px rgba(40,34,28,.35); overflow: hidden; }
+#chat .head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #ece9e3; font-weight: 650; font-size: 14.5px; }
+#chat .head small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+#chat .head .avatar { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 38% 42%, #9fe3ff 0 2.5px, transparent 3px), radial-gradient(circle at 62% 42%, #9fe3ff 0 2.5px, transparent 3px), #2b2f36; }
+#chat .log { flex: 1; overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 6px; background: #f7f5f1; }
+#chat .msg { max-width: 74%; padding: 8px 12px; border-radius: 16px; font-size: 14px; line-height: 1.4; }
+#chat .msg.robot { align-self: flex-start; background: #fff; box-shadow: 0 1px 1px rgba(0,0,0,.06); border-bottom-left-radius: 5px; }
+#chat .msg.robot.ask { background: #fff4cc; box-shadow: 0 0 0 1.5px #e3b500, 0 2px 6px rgba(150,110,0,.15); }
+#chat .msg.robot.ask::before { content: 'Question for you'; display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a6400; margin-bottom: 2px; }
+#chat .msg.robot.ask.waiting::after { content: 'waiting for your answer'; display: block; margin-top: 4px; font-size: 11.5px; font-weight: 600; color: #8a6400; }
+#chat .msg.robot.ask:not(.waiting) { box-shadow: 0 0 0 1px #ead9a0; }
+/* consecutive messages from the same side read as one group */
+#chat .msg.cont { margin-top: -3px; }
+#chat .msg.robot.cont { border-top-left-radius: 5px; }
+#chat .msg.user.cont { border-top-right-radius: 5px; }
+#chat .msg.doubt { box-shadow: inset 3px 0 0 #e3a500, 0 1px 1px rgba(0,0,0,.06); }
+#chat .msg .doubttag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: #fff0c4; color: #8a6400; font-size: 11px; font-weight: 650; vertical-align: 1px; }
+#chat .msg.user { align-self: flex-end; background: #2f6ad9; color: #fff; border-bottom-right-radius: 5px; }
+#chat .msg .t { display: block; font-size: 10.5px; opacity: .55; margin-top: 2px; }
+#chat form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #ece9e3; background: var(--panel); }
+#chat input { flex: 1; font-size: 14px; padding: 9px 14px; border: 1px solid #d6d3cc; border-radius: 999px; outline: none; background: #fff; }
+#chat input:focus { border-color: #2f6ad9; box-shadow: 0 0 0 3px rgba(47,106,217,.15); }
+#chat button { border: none; background: #2f6ad9; color: #fff; border-radius: 999px; padding: 0 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
 body.cond-A #board, body.cond-A #tray { display: none; }
+/* 12/07 (U1): a caption above the board, in the style of the house panel's title; not in condition A (no board). It takes
+   25 px of the board's height (tried: in the gap under the top bar instead, it crowds the app's name; CHANGELOG, Stage 1) */
+#boardtitle { flex: none; padding: 0 6px 6px; font-size: 14px; font-weight: 650; display: flex; align-items: baseline; gap: 8px; color: var(--text); white-space: nowrap; }
+#boardtitle .sub { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+body.cond-A #boardtitle { display: none; }
 body.cond-A #chat { display: flex; }
 
-/* ---------------- the house ---------------- */
-#housewrap { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-#house { position: relative; flex: 1; min-height: 0; background: #fff; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.12); overflow: hidden; }
-#house .title { position: absolute; left: 12px; top: 8px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; }
-#house svg { width: 100%; height: calc(100% - 26px); margin-top: 26px; display: block; }
-#phone { height: 34%; min-height: 150px; background: #fff; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.12); display: flex; flex-direction: column; overflow: hidden; }
-#phone .head { padding: 8px 12px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
-#phone .list { flex: 1; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
-.notif { background: #f4f5f7; border-radius: 10px; padding: 7px 10px; font-size: 13px; line-height: 1.35; animation: slidein .3s ease-out; }
-.notif b { font-weight: 600; }
-.notif .t { color: var(--muted); font-size: 11px; margin-right: 6px; font-variant-numeric: tabular-nums; }
-.notif.todo { background: #eaf1ff; }
-.notif.outcome-good { background: #e8f5ec; }
-.notif.outcome-bad { background: #fdecea; }
-@keyframes slidein { from { transform: translateY(-6px); opacity: 0; } }
+/* ---------------- the house (what is really there) ---------------- */
+#housewrap { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+#house { position: relative; flex: none; max-height: 66%; min-height: 0; background: var(--panel); border-radius: 16px; box-shadow: 0 0 0 1px var(--line-soft), 0 16px 32px -16px rgba(40,34,28,.35); overflow: hidden; display: flex; flex-direction: column; }
+#house .title { padding: 13px 16px 0; font-size: 14px; font-weight: 650; display: flex; align-items: baseline; gap: 8px; }
+#house .title .sub { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+#house svg { flex: none; width: 100%; aspect-ratio: 105 / 75; max-height: calc(100% - 70px); display: block; padding: 4px 12px 0; margin: auto 0; }
+#house .housekey { display: flex; gap: 14px; padding: 6px 16px 12px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+#house .housekey span { display: inline-flex; align-items: center; gap: 5px; }
+#house .housekey i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+#house .housekey .k-clear { background: radial-gradient(#ffd36a, #ffe7a3); border: 1px dashed #d99a00; }
+#house .housekey .k-glimpse { border-radius: 2px; background: repeating-linear-gradient(125deg, rgba(224,168,0,.45) 0 1px, rgba(255,215,94,.16) 1px 4px); }
+#house .housekey .k-sam { background: #ef6c00; border: 2px solid #fff; box-shadow: 0 0 0 1px #ef6c00; }
+#house svg text { font-family: var(--ui); }
+#house .hp-room { font-size: 2.4px; font-weight: 700; letter-spacing: .22px; fill: #9a9086; }
+#house .hp-spot { font-size: 2.05px; fill: #7a7168; font-style: italic; }
+#house .hp-objlabel { font-size: 2.3px; font-weight: 700; stroke: #fff; stroke-width: .75px; paint-order: stroke; stroke-linejoin: round; }
+#house .hp-obj.hl .hp-objlabel { font-size: 2.6px; }
+#house .hp-samlabel { font-size: 2.1px; font-weight: 700; fill: #ef6c00; stroke: #fff; stroke-width: .7px; paint-order: stroke; }
+#house .hp-saytext { font-size: 2.05px; fill: #2b2f36; font-weight: 500; }
+#house .hp-warn { font-size: 1.9px; fill: #c62828; font-weight: 700; }
+#house .hp-ghost { font-size: 2px; font-weight: 600; stroke: #fff; stroke-width: .6px; paint-order: stroke; }
+/* 12/06 (Part D, D3; agent S3): where the board and the house disagree. The presenter's view only (free play or god=1, never in a
+   study). On the plan: a dashed ring where the board puts a thing, joined to the thing; a "?" in the board's hand after a thing
+   the board has no place for. Under the plan: one plain line, with the same two marks. */
+#house .hp-q { font-family: var(--hand); font-size: 1.45em; font-weight: 700; fill: #2b2f36; }
+#house .hp-ghostdot { cursor: default; }
+#house .truthline { flex: none; padding: 0 16px 12px; margin-top: -3px; font-size: 12.5px; line-height: 1.45; color: #6b6f76; }
+#house .truthline[hidden] { display: none; }
+#house .truthline span { display: inline-block; max-width: 100%; margin-right: 12px; }      /* a sentence goes to the next line whole */
+#house .truthline .tl-wrong, #house .truthline .tl-unknown { color: #2b2f36; font-weight: 600; }
+#house .truthline .k-ghost { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.5px dashed #555b63; margin-right: 6px; vertical-align: -1px; }
+#house .truthline .k-q { font: 700 16px/1 var(--hand); margin-right: 6px; }
+#house.truth svg { max-height: calc(100% - 92px); }
+/* 12/07 (U2): the "Robot now" line under the plan: two lines kept (so the plan does not jump as the sentence changes), three at most */
+#house .robotnow { flex: none; box-sizing: border-box; padding: 0 16px 6px; font-size: 12.5px; line-height: 1.45; color: #2b2f36; min-height: calc(2.9em + 6px); max-height: calc(4.35em + 6px); overflow: hidden; }
+#house .robotnow[hidden] { display: none; }
+#house .robotnow b { font-weight: 650; margin-right: 7px; }
+#house .robotnow .rn-bot { display: inline-block; width: 15px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 3px;
+  background: radial-gradient(circle at 33% 50%, #9fe3ff 0 1.3px, transparent 1.8px), radial-gradient(circle at 67% 50%, #9fe3ff 0 1.3px, transparent 1.8px), #2b2f36; }
+#house.rnow svg { max-height: calc(100% - 116px); }
+#house.rnow.truth svg { max-height: calc(100% - 138px); }
+body.view-world #house.rnow.truth svg { max-height: calc(100% - 148px); }
+body.view-world #house.truth svg { max-height: calc(100% - 102px); }
 
-/* end of session */
-#summary { position: fixed; inset: 0; background: rgba(20,22,26,.45); display: none; align-items: center; justify-content: center; z-index: 100; }
-#summary .card { background: #fff; border-radius: 12px; padding: 22px 26px; width: min(560px, 92vw); max-height: 86vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
-#summary h2 { margin: 0 0 4px; font-size: 18px; }
-#summary .sub { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+/* 12/06 (A6): free play has no phone (phone=1 shows it, phone=0 hides it in any morning); the house takes the column, and one
+   line under it says that the presenter can move things as Sam */
+body.nophone #phone { display: none; }
+body.nophone #house { max-height: none; }
+#samline { display: none; flex: none; margin: -6px 6px 0; font-size: 12.5px; line-height: 1.4; color: #5d6168; }
+#samline::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ef6c00; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #ef6c00; margin: 0 9px 0 3px; vertical-align: 0; }
+body.freeplay:not(.study) #samline { display: block; }
+body.view-world #housewrap { grid-template-rows: minmax(0, 1fr) auto; }
+body.view-world #house { grid-column: 1; grid-row: 1; }
+body.view-world #samline { grid-column: 1; grid-row: 2; margin-top: 0; }
+body.view-world #phone { grid-column: 2; grid-row: 1 / span 2; }
+body.view-world.nophone #housewrap { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------------- your phone ---------------- */
+#phone { position: relative; flex: 1; min-height: 168px; background: var(--panel); border-radius: 16px; box-shadow: 0 0 0 1px var(--line-soft), 0 16px 32px -16px rgba(40,34,28,.35); display: flex; flex-direction: column; overflow: hidden; }
+#phone .head { padding: 11px 16px 9px; font-size: 14px; font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; }
+#phone .head span:last-child { font-weight: 600; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#phone .list { flex: 1; overflow-y: auto; padding: 2px 12px 18px; display: flex; flex-direction: column; gap: 7px;
+  -webkit-mask: linear-gradient(#000 calc(100% - 26px), transparent); mask: linear-gradient(#000 calc(100% - 26px), transparent); }   /* older messages fade out at the bottom: the list scrolls */
+#phone .idle { position: absolute; inset: 40px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 13px; pointer-events: none; }
+#phone .idle small { font-size: 11.5px; color: #9a9ea3; }
+#phone .idle .ring { width: 26px; height: 26px; border-radius: 8px; border: 2px solid #c9c6bf; position: relative; margin-bottom: 4px; }
+#phone .idle .ring::after { content: ''; position: absolute; left: 5px; right: 5px; top: 6px; height: 2px; background: #c9c6bf; box-shadow: 0 5px 0 #c9c6bf; }
+#notifs:not(:empty) ~ .idle { display: none; }
+.notif { position: relative; background: #fff; border-radius: 12px; padding: 8px 11px 8px 42px; font-size: 13px; line-height: 1.38; box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.05); animation: slidein .35s ease-out; min-height: 40px; }
+.notif::before { content: 'S'; position: absolute; left: 10px; top: 9px; width: 23px; height: 23px; border-radius: 50%; background: #ef6c00; color: #fff; font-size: 11.5px; font-weight: 700; text-align: center; line-height: 23px; }
+.notif[data-who="todo"]::before { content: '!'; background: #2f6ad9; border-radius: 7px; }
+.notif[data-who="robot"]::before { content: ''; background: radial-gradient(circle at 38% 45%, #9fe3ff 0 2px, transparent 2.5px), radial-gradient(circle at 62% 45%, #9fe3ff 0 2px, transparent 2.5px), #2b2f36; }
+.notif b { font-weight: 650; }
+.notif .t { color: var(--muted); font-size: 11px; margin-right: 6px; font-variant-numeric: tabular-nums; float: right; margin-left: 6px; }
+.notif.todo { background: #eef3ff; }
+.notif.outcome-good { background: #ebf6ee; }
+.notif.outcome-bad { background: #fdeeec; }
+@keyframes slidein { from { transform: translateY(-8px); opacity: 0; } }
+
+/* ---------------- briefing, end of the morning, questionnaire ---------------- */
+#summary { position: fixed; inset: 0; background: rgba(32,30,27,.42); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; z-index: 100; }
+#summary .card { background: var(--panel); border-radius: 18px; padding: 26px 30px 24px; width: min(580px, 92vw); max-height: 86vh; overflow-y: auto; box-shadow: 0 30px 70px -20px rgba(0,0,0,.5); }
+#summary h2 { margin: 0 0 6px; font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+#summary .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 14px; line-height: 1.45; }
+#summary p { color: #34383e; }
 #summary table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-#summary td { padding: 5px 4px; border-bottom: 1px solid #eee; }
-#summary td.r { text-align: right; font-variant-numeric: tabular-nums; }
-#summary .good { color: #1b7a3a; font-weight: 600; }
-#summary .bad { color: #c62828; font-weight: 600; }
-#summary button { margin-top: 14px; border: 1px solid #ccc; background: #f5f5f5; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+#summary td { padding: 7px 4px; border-bottom: 1px solid #ece9e3; vertical-align: top; }
+#summary td.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#summary .good { color: #1b7a3a; font-weight: 650; }
+#summary .bad { color: #c62828; font-weight: 650; }
+#summary button { margin-top: 16px; border: none; background: var(--dark); color: #fff; border-radius: 999px; padding: 9px 22px; font-size: 14px; font-weight: 600; cursor: pointer; }
+#summary input[type=range] { accent-color: var(--dark); }
+#summary input[type=radio] { accent-color: var(--dark); }
+#summary textarea { border: 1px solid #d6d3cc; border-radius: 8px; padding: 8px; background: #fff; }
+#summarycard td[style] { padding: 3px 0 !important; font-size: 13px; line-height: 1.35; }
+#summarycard textarea { height: 52px; }
 
 @media (max-width: 900px) {
   #main { grid-template-columns: 1fr; overflow-y: auto; }
   #boardwrap { min-height: 560px; }
   #housewrap { min-height: 520px; }
 }
-
-.legend { position: absolute; left: 4.2%; bottom: 1.4%; max-width: 40%; font-family: var(--hand); font-size: 12.5px; line-height: 1.3; color: #5d6168; pointer-events: none; }
-body.noanim *, body.noanim *::before { animation: none !important; transition: none !important; }
-.magnet.hl { outline: 2.5px solid #ffd600; outline-offset: 2px; z-index: 12; }
-.line.hl { background: rgba(255,214,0,.28); }
-.wordmags { position: absolute; display: flex; gap: 4px; pointer-events: none; z-index: 5; }
-.wordmag { font-family: var(--hand); font-size: 14px; color: #2d3136; background: #fbfaf5; border: 1px solid #c9c4b2; border-radius: 3px;
-           padding: 0 6px; box-shadow: 0 2px 3px rgba(0,0,0,.22); white-space: nowrap; transform: rotate(-1.5deg); }
-.writebox.wordbox input { width: 260px; color: #2d3136; border-bottom-color: #8a8470; font-size: 17px; }
-.tool .wordtool { width: 46px; height: 20px; background: #fbfaf5; border: 1px solid #c9c4b2; border-radius: 3px; font-family: var(--hand); font-size: 12px; line-height: 18px; color: #2d3136; box-shadow: 0 2px 2px rgba(0,0,0,.25); }
 @media (max-width: 1440px) {
-  #topbar { gap: 10px; padding: 5px 10px; }
-  #topbar .note { display: none; }
-  #tray { gap: 12px; padding: 0 12px 8px; margin: 0 14px; }
-  .tool .marker { width: 60px; }
-  #hint { font-size: 11px; }
+  #tray { gap: 4px; padding: 0 10px 8px; margin: -3px 16px 0; }
+  .tool { min-width: 56px; }
+  .tool .marker { width: 62px; }
+  .tool .marker::before { left: 40px; }
+  #hint { font-size: 12px; }
 }
+@media (max-width: 1300px) {
+  #main { grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 16px; padding: 4px 16px 16px; }
+  #topbar { padding: 0 16px; }
+}
+body.noanim *, body.noanim *::before { animation: none !important; transition: none !important; }
+/* the chat reads as a column of messages, as messaging apps do on a wide screen */
+#chat .log, #chat form { padding-left: max(18px, calc(50% - 380px)); padding-right: max(18px, calc(50% - 380px)); }
+#chat .msg { font-size: 14.5px; }
+#chat .msg:has(+ .msg.cont) > .t { display: none; }   /* one time stamp per group of messages, on the last one */
+
+/* ---------------- 12/02: handwriting, the robot's reading, corrections ---------------- */
+.line .txt .inksvg { display: inline-block; vertical-align: middle; overflow: visible; }
+.line .txt .sr, .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.line.where .txt .inksvg { vertical-align: -6px; }
+/* the robot's reading of your handwriting: small, in the robot's print, beside the ink; tap to correct */
+.line .meta .rd, .line .rd { display: inline-block; font: 600 11.5px/1.35 var(--ui); color: #43617e; background: rgba(255,255,255,.72); border: 1px dashed #93a7bd;
+  border-radius: 9px; padding: 0 7px 0 18px; margin: 0 6px 0 0; cursor: pointer; position: relative; vertical-align: 2px; letter-spacing: .01em; opacity: 1; }
+.line .rd::before { content: ''; position: absolute; left: 5px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%;
+  background: radial-gradient(circle at 36% 45%, #9fe3ff 0 1px, transparent 1.4px), radial-gradient(circle at 66% 45%, #9fe3ff 0 1px, transparent 1.4px), #2b2f36; }
+.line .rd:hover { background: #fff; border-style: solid; }
+.line .rd.fixed { color: #2f5f3f; border-color: #8fb79a; }
+.line .rd.shown { color: #1f4fb4; border-color: #8ea6dc; }
+.line.wrapmeta .meta .rd { margin-left: 0; }
+/* handwriting not yet a line: being written, being read, or not readable */
+.inktag { position: absolute; z-index: 14; font: 600 11.5px/1.3 var(--ui); color: #43617e; background: rgba(255,255,255,.85); border: 1px dashed #93a7bd; border-radius: 10px;
+  padding: 2px 8px; white-space: nowrap; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.inktag.writing, .inktag.reading { pointer-events: none; }      /* never in the way of the next stroke */
+.inktag.writing { color: #5d6b78; font-weight: 500; border-color: transparent; background: rgba(255,255,255,.6); }
+.inktag .dots::after { content: '\2026'; }
+.inktag.reading { color: #43617e; animation: pulse 1.2s infinite; }
+.inktag.unread, .inktag.none { color: #8a4b00; border-color: #d9a25b; background: #fff8ec; }
+.fixcard { position: absolute; z-index: 32; min-width: 220px; max-width: 340px; background: #fffdf6; border: 1px solid #d9d2b8; border-radius: 9px; padding: 9px 30px 10px 11px;
+  box-shadow: 0 12px 26px -10px rgba(0,0,0,.35); font: 12.5px/1.35 var(--ui); color: #2d3136; }
+.fixcard .fhead { color: #5d6168; }
+.fixcard .fhead i { font-family: var(--hand); font-style: normal; font-size: 15px; color: var(--ink-user); }
+.fixcard .fnow { font-weight: 650; margin: 2px 0 6px; }
+.fixcard .fsub { color: #5d6168; margin-bottom: 5px; }
+.fixcard .fopts { display: flex; flex-wrap: wrap; gap: 5px; }
+.fixcard button { font: 600 12.5px var(--ui); color: #24364a; background: #fff; border: 1px solid #b8c4d1; border-radius: 999px; padding: 3px 10px; cursor: pointer; min-height: 26px; }
+.fixcard button:hover { border-color: #1f4fb4; }
+.fixcard button.type { color: #5d6168; border-style: dashed; }
+.fixcard button.close { position: absolute; right: 5px; top: 5px; border: none; background: none; font-size: 16px; color: #8a8f96; padding: 0 6px; min-height: 0; }
+/* showing an errand: a ghost of the magnet follows the marker */
+.magnet.ghost { opacity: .78 !important; z-index: 22; pointer-events: none; box-shadow: 0 10px 16px rgba(0,0,0,.25); outline: 1.5px dashed #1f4fb4; outline-offset: 2px; }
+
+/* ---------------- 12/02: touch and pen (body.touch: after the first finger or pen, or touch=1) ---------------- */
+#board, #board * { -webkit-touch-callout: none; -webkit-user-select: none; }
+#tray, #tray button, .sticky button, .fixcard button, .inktag { touch-action: manipulation; }
+body.touch .sticky .opts button { min-height: 44px; min-width: 44px; font-size: 16px; padding: 0 10px 0 4px; }
+body.touch .sticky .opts .box { width: 19px; height: 19px; }
+body.touch .sticky { width: 214px; }
+body.touch #tray .undo { height: 44px; min-width: 44px; }
+body.touch #tray #help { width: 44px; }
+body.touch .fixcard button { min-height: 44px; padding: 0 14px; font-size: 14px; }
+body.touch .fixcard button.close { min-height: 44px; min-width: 44px; }
+body.touch .inktag { padding: 6px 12px; font-size: 13px; }
+body.touch .inktag::after, body.touch .line .rd::after { content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; margin-top: -22px; }
+body.touch .magnet:not(.robotmag)::after { content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; margin-top: -22px; }
+body.touch .nowmark span { padding: 12px 0 12px 10px; }
+body.touch .nowmark .nowmag { width: 24px; height: 24px; }
+body.touch .nowmark span { transform: translate(calc(-100% + 12px), -50%); }
+body.touch #exptoggle, body.touch #play { min-height: 44px; }
+
+/* ---------------- 12/02: two devices ---------------- */
+/* view=board: the board alone, filling a tablet */
+body.view-board #housewrap { display: none; }
+body.view-board #main { grid-template-columns: minmax(0, 1fr); padding: 4px 12px 12px; }
+body.view-board #topbar .note { display: none; }
+/* view=world: the house and the phone on the laptop, side by side */
+body.view-world #boardwrap { display: none; }
+body.view-world #main { grid-template-columns: minmax(0, 1fr); }
+body.view-world #housewrap { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 20px; }
+body.view-world #house { max-height: none; }
+body.view-world #house svg { max-height: calc(100% - 80px); }
+#board input { -webkit-user-select: text; user-select: text; }
+
+/* ---------------- 12/06 (Part B interface, agent S2b): the tray of four; the magnet as an instrument ---------------- */
+/* the tray: hand, one marker with a cap at each end, eraser, one slot of magnets */
+#tray .slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 58px; flex: none; }
+#tray .slot > .label { font-size: 11px; color: #2b2f34; margin-top: 4px; font-weight: 600; letter-spacing: .1px; white-space: nowrap; }
+#tray .slot .tool { min-width: 44px; height: 41px; padding: 0; }
+#tray .slot .tool.on::after { display: none; }
+#tray .slot.on::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #2b2f36; }
+/* the marker: blue at one end, red at the other; the end in use has its cap off and shows its tip, and the marker is lifted */
+.dmarker { display: flex; align-items: flex-end; transition: transform .15s; }
+.markerslot:hover .dmarker { transform: translateY(-3px); }
+.markerslot.on .dmarker { transform: translateY(-9px); }
+#tray .markerslot .tool, #tray .markerslot .tool:hover, #tray .markerslot .tool.on { transform: none; flex-direction: row; align-items: flex-end; }
+.tool.end[data-tool=blue] { --c: #1f4fb4; justify-content: flex-end; }
+.tool.end[data-tool=red] { --c: #c62828; justify-content: flex-start; }
+.tool.end .half { width: 20px; height: 17px; background: linear-gradient(180deg, #fbfbf9 0, #e9e9e4 55%, #cfcfc9 100%); box-shadow: inset 0 3px 0 rgba(255,255,255,.5), inset 0 -4px 0 rgba(0,0,0,.10), 0 3px 3px rgba(0,0,0,.25); }
+.tool.end[data-tool=blue] .half { border-left: 6px solid var(--c); }
+.tool.end[data-tool=red] .half { border-right: 6px solid var(--c); }
+.tool.end .cap { width: 27px; height: 19px; margin-bottom: -1px; background: var(--c); box-shadow: inset 0 3px 0 rgba(255,255,255,.28), inset 0 -4px 0 rgba(0,0,0,.18), 0 3px 3px rgba(0,0,0,.25); transition: transform .18s, opacity .18s; }
+.tool.end[data-tool=blue] .cap { border-radius: 6px 2px 2px 6px; }
+.tool.end[data-tool=red] .cap { border-radius: 2px 6px 6px 2px; }
+.tool.end .nib { width: 0; height: 9px; margin-bottom: 4px; background: var(--c); filter: brightness(.62); transition: width .15s; }
+.tool.end[data-tool=blue] .nib { border-radius: 6px 0 0 6px; }
+.tool.end[data-tool=red] .nib { border-radius: 0 6px 6px 0; }
+.tool.end.on .nib { width: 11px; }
+.tool.end.on .cap { width: 0; opacity: 0; }
+.tool.end:not(.on) .nib { box-shadow: none; }
+/* the magnets: blank round ones, a blank label, and the label magnets you made (up to four) */
+.magrow { display: flex; align-items: flex-end; gap: 2px; }
+#tray .magslot .tool { height: 41px; justify-content: flex-end; }
+#tray .magslot .tool.on { transform: translateY(-7px); }
+#tray .magslot.held .tool.on { transform: none; }      /* a magnet you made is in hand: its own label in the tray is marked, the blank one stays down */
+.tool .wordtool { width: 46px; height: 21px; margin-bottom: 2px; }
+#tray .magslot #wordchips { align-self: flex-end; margin: 0 0 0 5px; gap: 3px 5px; }
+#tray .magslot .wchip { height: 20px; }
+.wchip .mtxt { overflow: hidden; text-overflow: ellipsis; }
+/* what a magnet picked up from the board is written on it with the same dotted line as the thing it came from */
+.mtxt.loaded { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+.wordmag[data-effect=new] .wsign, .wchip[data-effect=new] .wsign { display: none; }
+.wsign svg { display: block; width: 12px; height: 11px; overflow: visible; }
+/* a stuck label magnet with the robot's reading beside it, in the robot's ink (tap: the other readings) */
+.wordmags { flex-wrap: wrap; gap: 0 14px; align-items: center; }
+.munit { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; cursor: pointer; max-width: 100%; border-radius: 4px; }
+.munit .wordmag { cursor: pointer; flex: none; }
+.munit:hover .mread { opacity: 1; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.mread { font-family: var(--hand); font-size: 13.5px; line-height: 1.08; color: var(--ink-robot); opacity: .84; white-space: normal; }
+.munit.lifting { opacity: .28; }
+#board[data-tool=hand] .munit .wordmag, #board[data-tool=hand] .pin { cursor: grab; }
+.pin { pointer-events: auto; }
+.pin.lifting { opacity: .28; }
+/* a magnet in hand (it follows the pointer), and a stuck one being dragged */
+.wordmag.inhand, .dragmag { position: absolute; z-index: 36; pointer-events: none; transform: rotate(-4deg); box-shadow: 0 9px 12px -3px rgba(0,0,0,.42); }
+.dragmag.round { width: 20px; height: 20px; border-radius: 50%; margin: -10px 0 0 -10px; background: radial-gradient(circle at 34% 28%, #9aa1aa 0, #4a5059 30%, #2b2f36 60%, #15171b 100%); }
+/* what a magnet can pick up: a quiet dotted line under it (only with a magnet in hand); lit when a magnet loaded from it is pointed at */
+.loadable { position: absolute; z-index: 7; pointer-events: none; border-bottom: 2px dotted transparent; border-radius: 2px; }
+#board.canload .loadable { pointer-events: auto; cursor: copy; border-bottom-color: rgba(43,47,54,.6); }
+#board.canload .loadable:hover { background: rgba(255,212,0,.28); border-bottom-color: #2b2f36; }
+.loadable.lit { background: linear-gradient(180deg, transparent 30%, rgba(255,212,0,.55) 30%, rgba(255,212,0,.55) 96%, transparent 96%); border-bottom-color: #2b2f36; }
+.roomlit { position: absolute; z-index: 1; pointer-events: none; background: rgba(255,212,0,.13); border-radius: 3px; }
+/* the note with the other readings: the same paper and boxes as the robot's questions, one box per reading */
+.sticky.readings { width: 268px; }
+.sticky.readings .opts { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+.sticky.readings .opts button { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-items: start; text-align: left; line-height: 1.15; padding: 2px 4px 2px 1px; width: 100%; }
+.sticky.readings .opts .box { margin-top: 2px; }
+.sticky .opts .cons { grid-column: 2; font-size: 12.5px; line-height: 1.2; color: #6b6030; margin-top: 2px; }
+/* the robot's note to Sam: the same paper, no boxes for you; Sam's answer is written on it in the ink of "someone told it" */
+.sticky.sam .q { margin-bottom: 3px; }
+.sticky .ans { font-size: 15.5px; line-height: 1.2; color: var(--ink-other); margin-top: 5px; }
+.sticky .ans small { display: block; font-size: 12px; opacity: .85; }
+/* D2b: what is stuck on a where line shows as a small magnet on that thing's magnet on the sketch too */
+.magnet .mbadges { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 2px; pointer-events: none; }
+.magnet.badged { padding-right: calc(10px + var(--bw, 14px)); }
+.magnet.ghost .mbadges { display: none; }
+.mbadges .mb { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.mbadges .mb.round { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #9aa1aa 0, #4a5059 30%, #2b2f36 60%, #15171b 100%); box-shadow: 0 1px 1px rgba(0,0,0,.3); }
+.mbadges .mb.lab { width: 16px; height: 13px; background: #fffefb; border: 1px solid #b9b3a2; border-bottom: 2px solid #3b3e44; border-radius: 2px; box-shadow: 0 1px 1px rgba(0,0,0,.25); }
+.mbadges .mb.lab svg { width: 10px; height: 9px; overflow: visible; }
+.mbadges .mb.lab[data-effect=ask]::before { content: ''; width: 8px; height: 6px; border: 1.3px solid #2b2f36; border-radius: 4px 4px 4px 1px; box-sizing: border-box; }
+.mbadges .mb.lab[data-effect=hold]::before { content: ''; width: 7px; height: 7px; background: linear-gradient(90deg, #2b2f36 0 2px, transparent 2px 5px, #2b2f36 5px 7px); }
+.mbadges .mb.lab[data-effect=fresh]::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #2b2f36; }
+body.touch #tray .slot { height: 61px; }
+body.touch #tray .slot .tool { height: 44px; min-width: 44px; }
+body.touch .munit { min-height: 30px; }
+
+/* ---------------- 12/07 (deepen_1207/SPEC.md, Part M): the magnet is a short sentence ---------------- */
+/* the tray: "keep", "ask me first", "ask Sam", the "write a rule…" label, then the magnets you made, in columns of two */
+#magtiles { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 22px); gap: 2px 6px; align-items: center; justify-items: start; }
+.mtile { display: inline-flex; align-items: center; height: 22px; cursor: grab; touch-action: none; border-radius: 3px; outline: none; transition: transform .12s; -webkit-user-select: none; user-select: none; }
+.mtile:hover { transform: translateY(-1px); }
+.mtile:focus-visible { outline: 2px solid #1f4fb4; outline-offset: 1px; }
+.mtile.on .wordmag { outline: 2px solid #2b2f36; outline-offset: 1px; background: #fff; }
+.mtile.lifting { opacity: .35; }
+.mtile .wordmag { font-size: 14.5px; padding: 0 6px; height: 20px; line-height: 18px; transform: none; box-shadow: 0 2px 2px rgba(0,0,0,.2); border-bottom-width: 2px; cursor: grab; gap: 3px; }
+.mtile.label .wordmag, .wordmag.blank { color: #6b6f76; border: 1px dashed #a9a28c; border-bottom: 2px dashed #8a8470; background: #fbfaf5; box-shadow: none; }
+#tray .magslot { justify-content: flex-end; }
+#tray .magslot > .label { margin-top: 2px; }
+/* its words: the value has a dotted underline (tap: a picker), the verb a small caret after it (tap: other sentences) */
+.wordmag .val { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 2px; cursor: pointer; border-radius: 2px; }
+.wordmag .caret { font-size: 9px; line-height: 1; color: #6b6f76; margin-left: -1px; cursor: pointer; font-weight: 400; border-radius: 2px; padding: 0 1px; }
+.wordmag .val:focus-visible, .wordmag .caret:focus-visible { outline: 2px solid #1f4fb4; outline-offset: 1px; }
+.wordmag .val:hover, .wordmag .caret:hover { background: rgba(255,212,0,.35); }
+.wordmag.inhand .caret, .dragmag .caret, .pvtile .caret, .mplist .caret { display: none; }
+.wordmag.inhand .val, .dragmag .val, .pvtile .val, .mplist .val { text-decoration: none; }
+.wordmag .vb, .wordmag .val, .wordmag .mtxt { white-space: nowrap; }
+/* "keep": a small round dark magnet as its sign */
+.wordmag[data-effect=pin] .wsign { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #9aa1aa 0, #4a5059 30%, #2b2f36 60%, #15171b 100%); }
+.munit .wordmag { cursor: pointer; }
+#board[data-tool=hand] .munit .wordmag { cursor: grab; }
+#board[data-tool=hand] .munit .val, #board[data-tool=hand] .munit .caret { cursor: pointer; }
+/* the preview (M4): the magnet in hand, dashed, under the line it is over, and what the robot would do, in its hand; or, in
+   grey, why it does not stick */
+.munit.pv { cursor: default; gap: 7px; align-items: flex-start; pointer-events: none; }
+.wordmag.pvtile { border-style: dashed; border-bottom: 2px dashed #3b3e44; background: rgba(255,255,255,.8); box-shadow: none; flex: none; }
+.pvsay { font-family: var(--hand); font-size: 13.5px; line-height: 1.12; color: var(--ink-robot); white-space: normal; padding-top: 1px; }
+.pvno { font-family: var(--ui); font-size: 12px; line-height: 1.22; color: #7b7f86; white-space: normal; padding-top: 2px; }
+.munit.pv.no .wordmag { color: #8b8f96; border-color: #b9b6ad; }
+.line .plan.pvplan { color: #1f4fb4; opacity: 1; }
+.nowmark.rmark span { color: var(--ink-robot); font-size: 13px; }
+.nowmark.rmark.pv span { color: #1f4fb4; }
+.nowmark.rmark::before { border-top: 1.5px dotted rgba(43,47,54,.6); }
+.nowmark.rmark.line { z-index: auto; }           /* the line: under the to-do strips (it is put before them) */
+.nowmark.rmark.lab::before { display: none; }    /* the label: on top */
+.nowmark.rmark.lab.below span { top: 5px; }      /* a strip is where the label would go: under the line */
+.nowmark.rmark.pv::before { border-top: 2px dotted rgba(31,79,180,.7); }
+/* the robot acted on a magnet (M5): it pulses for about two simulated minutes */
+@keyframes magpulse { 0%, 100% { box-shadow: 0 3px 4px -1px rgba(0,0,0,.3), 0 0 0 0 rgba(255,196,0,0); } 50% { box-shadow: 0 3px 4px -1px rgba(0,0,0,.3), 0 0 0 6px rgba(255,196,0,.6); } }
+.wordmag.acted { animation: magpulse .9s ease-in-out infinite; background: #fff4c2; }
+body.noanim .wordmag.acted { animation: none; box-shadow: 0 0 0 4px rgba(255,196,0,.6); }
+/* a magnet pointed at (M5): its line and what it bears on are lit (.hl, as for the robot) */
+/* the picker at a magnet (M2): a named exception to the whiteboard rules */
+.mpick { position: fixed; z-index: 60; background: linear-gradient(180deg, #fffefa, #fbf9f1); border: 1px solid #d9d3c0; border-radius: 4px; box-shadow: 0 10px 22px -8px rgba(0,0,0,.38); padding: 7px 8px 8px; font: 13px var(--ui); color: #2d3136; max-width: 340px; }
+.mphead { font-size: 12px; color: #6b6f76; margin-bottom: 5px; }
+.mprow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.mpick button { font: 15px var(--hand); color: #24272b; background: #fbfaf5; border: 1px solid #c4bfae; border-radius: 3px; padding: 1px 9px; cursor: pointer; }
+.mpick button:hover { background: #fff6cc; }
+.mpick button.on { outline: 2px solid #2b2f36; }
+.mpick button:focus-visible { outline: 2px solid #1f4fb4; outline-offset: 1px; }
+.mpick .mptime { font: 700 17px var(--hand); min-width: 46px; text-align: center; }
+.mpick .mpcons { display: block; font: 13px/1.18 var(--hand); color: var(--ink-robot); margin-top: 5px; }
+.mpick .mpcons.no { color: #7b7f86; font: 12px/1.2 var(--ui); }
+.mplist { display: flex; flex-direction: column; gap: 4px; max-height: 340px; overflow: auto; }
+.mplist button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; padding: 3px 6px; }
+.mplist .wordmag { transform: none; box-shadow: none; pointer-events: none; font-size: 14px; }
+.mplist .mpcons { margin-top: 0; }
+.dragmag.fixed { position: fixed; z-index: 70; }
+#board.pick-room .loadable, #board.pick-time .loadable { pointer-events: none; }
+body.touch .mtile, body.touch #magtiles { grid-template-rows: repeat(2, 22px); }
+
+/* ---------------- 12/07 stage 3 (deepen_1207/SPEC.md U3, T1, T2, T3): a readable tray, plain words, the paper slip, the offer ---------------- */
+/* the tray: two rows of larger tiles (17 px words at 1440 wide, 15 px at 1280; the old 2 x 2 grid was 14.5 px of a small hand).
+   Row 1: keep, ask me first, ask Sam, write a rule… (it never changes). Row 2: the magnets you made or accepted, each after the
+   last. undo and ? sit at the right end of row 1, so row 2 can run to the end of the tray. */
+#tray .magslot { flex: 1 1 0; min-width: 0; height: 64px; align-items: stretch; justify-content: flex-start; }
+#tray > .tool { flex: none; }      /* T3: a long row of magnets never squeezes the hand or the eraser (nothing in the tray moves) */
+#tray .magslot > .label { display: none; }
+#tray .magslot .magrow { display: block; }
+#magtiles { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+.trow { display: flex; align-items: center; gap: 7px; height: 29px; flex-wrap: nowrap; }
+.mtile { height: 29px; }
+.mtile .wordmag { font-size: 16px; height: 27px; line-height: 25px; padding: 0 8px; gap: 5px; border-bottom-width: 3px; }
+.mtile .wordmag .wsign { transform: scale(1.2); margin-right: 1px; }
+.mtile .wordmag .caret { font-size: 11px; }
+.mtile.joined .wordmag { animation: trayjoin 2.4s ease-out 1; }
+@keyframes trayjoin { 0%, 35% { background: #ffe680; box-shadow: 0 0 0 4px rgba(255,196,0,.55); } 100% { background: linear-gradient(#fffefb, #f1eee6); } }
+body.noanim .mtile.joined .wordmag { animation: none; background: #ffe680; box-shadow: 0 0 0 3px rgba(255,196,0,.55); }
+.trayph { font: 12.5px/1 var(--ui); color: rgba(43,47,52,.6); border: 1.5px dashed rgba(43,47,52,.28); border-radius: 4px; padding: 6px 10px; white-space: nowrap; }
+#tray #undo, #tray #help { position: absolute; top: 4px; margin: 0; height: 29px; }
+#tray #help { right: calc(12px + var(--trayx, 0px)); }
+#tray #undo { right: calc(54px + var(--trayx, 0px)); }
+/* T3: the tray grows at its end (board.js fitTray: only over empty page); undo, ? and the hint keep their places */
+#tray #hint { right: calc(4px + var(--trayx, 0px)); }
+@media (max-width: 1300px) {
+  .trow { gap: 5px; }
+  .mtile .wordmag { font-size: 15px; padding: 0 5px; gap: 4px; }
+  #tray #help { right: calc(10px + var(--trayx, 0px)); }
+  #tray #undo { right: calc(50px + var(--trayx, 0px)); }
+}
+/* on a touch screen undo and ? stay 44 px (row 2 then stops before them: board.js trayFull) */
+body.touch #tray #undo, body.touch #tray #help { top: 9px; height: 44px; min-width: 44px; }
+body.touch #tray #help { width: 44px; }
+body.touch #tray #undo { right: calc(62px + var(--trayx, 0px)); }
+/* the key: the magnet is a small label magnet now ("a rule you gave it") */
+.legend .mag.lmag { width: 15px; height: 8px; border-radius: 2px; background: #fffefb; border: 1px solid #b9b3a2; border-bottom: 2.5px solid #3b3e44; vertical-align: 0; margin-right: 4px; }
+/* the list under a magnet's ▾: the face and the robot's one sentence side by side, so that the usual list needs no scrolling */
+.mpick.verbs { max-width: 470px; }
+.mplist { max-height: none; overflow: visible; display: grid; grid-template-columns: max-content minmax(200px, 1fr); gap: 3px 0; }
+.mplist button { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: 10px; align-items: center; padding: 3px 7px; }
+.mplist .mpface { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.mpick.verbs .mplist button.on .mpface::after { content: 'now'; font: 600 10.5px var(--ui); color: #6b6f76; letter-spacing: .02em; }
+.pvsay { text-wrap: balance; }
+.mplist .mpcons { margin: 0; font-size: 14px; line-height: 1.15; }
+/* T1: the paper slip ("write a rule…"). A small sheet of paper on the board, as a sticky note is, but white and plain; the
+   words are typed in the person's hand, the robot's answer is in its hand. */
+.slip { position: absolute; z-index: 31; width: 344px; box-sizing: border-box; padding: 7px 12px 9px; background: linear-gradient(180deg, #fffefa, #f8f5ea);
+  border: 1px solid #ddd6c2; border-radius: 2px; box-shadow: 0 1px 1px rgba(0,0,0,.08), 0 12px 22px -10px rgba(0,0,0,.4); transform: rotate(-.6deg); }
+.slip .sliphead { font: 600 12px/1.3 var(--ui); color: #4a4e55; margin-bottom: 2px; }
+.slip .slipfor { font-weight: 400; color: #6b6f76; }
+.slip input, .writebox.wordbox.slip input { display: block; width: 100%; box-sizing: border-box; font-family: var(--hand); font-size: 20px; color: #24272b; border-bottom: 2px dashed #a39c86; padding: 1px 2px 2px; }
+.slip input::placeholder { color: rgba(60,64,70,.36); font-size: 17px; }
+.slip .slipread { margin-top: 6px; }
+.slip .slipface { display: flex; align-items: center; gap: 8px; }
+.slip .slipface .wordmag { font-size: 16px; height: 25px; padding: 0 8px; box-shadow: 0 2px 2px rgba(0,0,0,.2); }
+.slip .slipface .caret { display: none; }
+.slip .slipby { font: 11.5px var(--ui); color: #6b6f76; }
+.slip .slipsay { font: 15.5px/1.2 var(--hand); color: var(--ink-robot); margin-top: 5px; text-wrap: pretty; }
+.slip .slipsay.no { font: 13px/1.3 var(--ui); color: #5d6168; margin-top: 0; }
+.slip .slipon { font: 11.5px/1.3 var(--ui); color: #6b6f76; margin-top: 2px; }
+.slip .sliptip { font: 11.5px/1.3 var(--ui); color: #6b6f76; margin-top: 5px; }
+.slip .slipcan { display: flex; flex-wrap: wrap; gap: 5px 5px; margin-top: 5px; }
+.slip .slipcan button { background: none; border: none; padding: 0; cursor: pointer; border-radius: 3px; }
+.slip .slipcan button:focus-visible { outline: 2px solid #1f4fb4; outline-offset: 1px; }
+.slip .slipcan .wordmag { font-size: 13.5px; height: 21px; padding: 0 6px; gap: 3px; box-shadow: 0 1px 1px rgba(0,0,0,.15); border-bottom-width: 2px; pointer-events: none; }
+.slip .slipcan .caret { display: none; }
+.slip .slipcan .val, .slip .slipface .val { cursor: default; }
+.slip .slipcan button:hover .wordmag { background: #fff6cc; }
+/* T2: the robot's offer. A magnet drawn dashed and pale at the end of its line, with one short line of reason in the robot's
+   hand. It is over the board, not in the line's row, so it moves nothing (T3). */
+.offer { position: absolute; z-index: 12; display: flex; align-items: center; gap: 6px; cursor: pointer; border-radius: 4px; }
+.offer:focus-visible { outline: 2px solid #1f4fb4; outline-offset: 2px; }
+.offer .offertile { font-size: 14.5px; height: 22px; padding: 0 6px; gap: 3px; color: #4d5158; background: rgba(255,254,250,.7); border: 1.5px dashed #8d8a80;
+  border-bottom: 2.5px dashed #5d6168; box-shadow: none; opacity: .92; flex: none; }
+.offer .offertile .caret { display: none; }
+.offer .offertile .val { text-decoration: none; cursor: inherit; }
+.offer:hover .offertile { background: #fff6cc; opacity: 1; }
+.offer .offerwhy { font: 13px/1.1 var(--hand); color: var(--ink-robot); white-space: normal; text-wrap: balance; }
+.offer[data-place=side] .offerwhy { font-size: 13px; line-height: 1.02; }
+.offer[data-place=below] .offerwhy, .offer[data-place=above] .offerwhy { position: absolute; width: max-content; padding: 1px 0; }
+.offer[data-place=below] .offerwhy { top: calc(100% + 1px); }
+.offer[data-place=above] .offerwhy { bottom: calc(100% + 1px); }
+.offer .offerlead { position: absolute; overflow: visible; pointer-events: none; fill: none; stroke: #8d8a80; stroke-width: 1.4; stroke-dasharray: 3 3; }
+.offer.cover .offerwhy { background: rgba(255,254,250,.94); border-radius: 3px; padding: 1px 4px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }

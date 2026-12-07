@@ -2,52 +2,157 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Memory Board</title>
-<link rel="stylesheet" href="/static/style.css">
+<script>
+  // the look: the current one by default; look=classic is the 11/29 version (for before/after pictures);
+  // look=photo and look=sketch are two of the three studies of 11/30 that were not chosen (kept for comparison only)
+  (function () {
+    var m = location.search.match(/[?&]look=(\w+)/), L = m ? m[1] : 'studio';
+    document.documentElement.dataset.look = L;
+    document.write('<link rel="stylesheet" href="/static/' + (L === 'classic' ? 'style-classic.css' : 'style.css') + '">');
+    if (L === 'photo' || L === 'sketch') document.write('<link rel="stylesheet" href="/static/studies/' + L + '.css">');
+  })();
+</script>
 </head>
 <body class="cond-C">
+<!-- the look of marker ink: a little streaky and rough at the edge; wear1..4 is ink rubbing off as the robot stops being sure -->
+<svg id="inkdefs" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="mb-ink" x="-4%" y="-25%" width="108%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.75" numOctaves="2" seed="7" result="streak"/>
+      <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1.1 0 0 1.32" result="tex"/>
+      <feComposite in="SourceGraphic" in2="tex" operator="in" result="inked"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="1" seed="3" result="rough"/>
+      <feDisplacementMap in="inked" in2="rough" scale="0.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="mb-wear1" x="-4%" y="-25%" width="108%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.75" numOctaves="2" seed="7" result="streak"/>
+      <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1.1 0 0 1.32" result="tex"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.045 0.28" numOctaves="3" seed="11" result="w"/>
+      <feColorMatrix in="w" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 0 0 -1.0" result="wm0"/><feComponentTransfer in="wm0" result="wm"><feFuncA type="linear" slope="0.62" intercept="0.38"/></feComponentTransfer>
+      <feComposite in="tex" in2="wm" operator="in" result="tex2"/>
+      <feComposite in="SourceGraphic" in2="tex2" operator="in" result="inked"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="1" seed="3" result="rough"/>
+      <feOffset in="inked" dx="0" dy="0"/>
+    </filter>
+    <filter id="mb-wear2" x="-4%" y="-25%" width="108%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.75" numOctaves="2" seed="7" result="streak"/>
+      <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1.1 0 0 1.32" result="tex"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.045 0.28" numOctaves="3" seed="11" result="w"/>
+      <feColorMatrix in="w" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 0 0 -1.25" result="wm0"/><feComponentTransfer in="wm0" result="wm"><feFuncA type="linear" slope="0.62" intercept="0.38"/></feComponentTransfer>
+      <feComposite in="tex" in2="wm" operator="in" result="tex2"/>
+      <feComposite in="SourceGraphic" in2="tex2" operator="in" result="inked"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="1" seed="3" result="rough"/>
+      <feOffset in="inked" dx="0" dy="0"/>
+    </filter>
+    <filter id="mb-wear3" x="-4%" y="-25%" width="108%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.75" numOctaves="2" seed="7" result="streak"/>
+      <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1.1 0 0 1.32" result="tex"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.045 0.28" numOctaves="3" seed="11" result="w"/>
+      <feColorMatrix in="w" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 0 0 -1.5" result="wm0"/><feComponentTransfer in="wm0" result="wm"><feFuncA type="linear" slope="0.62" intercept="0.38"/></feComponentTransfer>
+      <feComposite in="tex" in2="wm" operator="in" result="tex2"/>
+      <feComposite in="SourceGraphic" in2="tex2" operator="in" result="inked"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="1" seed="3" result="rough"/>
+      <feOffset in="inked" dx="0" dy="0"/>
+    </filter>
+    <filter id="mb-wear4" x="-4%" y="-25%" width="108%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.75" numOctaves="2" seed="7" result="streak"/>
+      <feColorMatrix in="streak" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 -1.1 0 0 1.32" result="tex"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.045 0.28" numOctaves="3" seed="11" result="w"/>
+      <feColorMatrix in="w" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 0 0 -1.72" result="wm0"/><feComponentTransfer in="wm0" result="wm"><feFuncA type="linear" slope="0.62" intercept="0.38"/></feComponentTransfer>
+      <feComposite in="tex" in2="wm" operator="in" result="tex2"/>
+      <feComposite in="SourceGraphic" in2="tex2" operator="in" result="inked"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="1" seed="3" result="rough"/>
+      <feOffset in="inked" dx="0" dy="0"/>
+    </filter>
+    <!-- look=sketch (a study): every line of the floor plan drawn by a shaky hand -->
+    <filter id="sk-wobble"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <!-- what is left after rubbing a line out: a grey cloud with the ghost of the writing -->
+    <filter id="mb-smudge" x="-10%" y="-60%" width="120%" height="220%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.22" numOctaves="3" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="1.3 0.8"/>
+    </filter>
+  </defs>
+</svg>
+
 <div id="topbar">
-  <div class="group"><strong>Memory Board</strong><span class="note">experimenter bar</span></div>
-  <div class="group">Condition
-    <button data-cond="A" title="A: the robot's memory as a chat log">A chat</button>
-    <button data-cond="B" title="B: the board, fading ink, direct manipulation">B board</button>
-    <button data-cond="C" title="C: B plus sticky notes the robot writes">C board + notes</button>
-  </div>
-  <div class="group">Morning
-    <button data-morning="1" title="keys, plants, laundry">1</button><button data-morning="2" title="glasses, remote, trash">2</button><button data-morning="3" title="laptop, plants, laundry">3</button>
-  </div>
-  <div class="group">
-    <button id="play">Start</button>
-    <button data-speed="1">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button>
-    <span class="clock" id="clock">9:45</span>
-  </div>
-  <div class="group"><button id="reset">Reset</button><button id="autopilot" title="plays the ideal user's moves, for the demo">Autopilot</button></div>
+  <div class="group brand"><span class="logo" aria-hidden="true"></span><strong>Memory Board</strong><span class="note">experimenter bar</span></div>
+  <div class="dayline" id="dayline">Saturday morning</div>
   <div class="spacer"></div>
-  <div class="group note" id="session"></div>
+  <div class="group clockgroup"><span class="clock" id="clock">9:45</span><button id="play">Start</button></div>
+  <div class="spacer"></div>
+  <button id="exptoggle" title="experimenter controls (the ` key)" aria-expanded="false"><span aria-hidden="true">&#8942;</span> Experimenter</button>
+  <div id="expdrawer">
+    <div class="drawertitle">Experimenter controls <span style="text-transform:none;letter-spacing:0;font-weight:400">(hidden in study mode; the ` key opens and closes)</span></div>
+    <div class="group exp cond">Condition
+      <button data-cond="A" title="A: the robot's memory as a chat log">A chat</button>
+      <button data-cond="B" title="B: the board, fading ink, direct manipulation">B board</button>
+      <button data-cond="C" title="C: B plus sticky notes the robot writes">C board + notes</button>
+    </div>
+    <div class="group exp morn">Morning
+      <button data-morning="1" title="keys, plants, laundry">1</button><button data-morning="2" title="glasses, remote, trash">2</button><button data-morning="3" title="laptop, plants, laundry">3</button>
+    </div>
+    <div class="group speeds">Speed <button data-speed="1">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button></div>
+    <div class="group exp acts"><button id="reset">Reset</button><button id="autopilot" title="plays the ideal user's moves, for the demo">Autopilot</button></div>
+    <div class="group note" id="session"></div>
+  </div>
 </div>
 
 <div id="main">
   <div id="boardwrap">
+    <!-- 12/07 (U1): the board's caption, in the style of the house panel's ("The house · what is really there") -->
+    <div id="boardtitle" class="title">The board<span class="sub">what the robot believes</span></div>
     <div id="board"></div>
     <div id="tray">
-      <button class="tool on" data-tool="hand" title="hand (H)"><div class="hand">&#9995;</div><div class="label">hand</div></button>
-      <button class="tool" data-tool="blue" title="blue marker (B)"><div class="marker" style="background:#1f4fb4"></div><div class="label">blue marker</div></button>
-      <button class="tool" data-tool="red" title="red marker (R)"><div class="marker" style="background:#c62828"></div><div class="label">red marker</div></button>
+      <button class="tool on" data-tool="hand" title="hand (H)"><div class="hand"><span class="emoji">&#9995;</span><svg class="handsvg" viewBox="0 0 24 24" width="30" height="30" fill="#fff6ec" stroke="#2b2f36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></div><div class="label">hand</div></button>
+      <!-- 12/06 (Part B): four tools. One marker with a cap at each end (blue, and red for urgent); one slot of magnets: the
+           blank round ones, a blank label to write on, and the label magnets you made (board.js puts them in #wordchips) -->
+      <div class="slot markerslot" id="markerslot" role="group" aria-label="marker">
+        <div class="dmarker">
+          <button class="tool end" data-tool="blue" title="marker, blue end (B)" aria-label="marker, blue end"><i class="cap"></i><i class="nib"></i><i class="half"></i></button>
+          <button class="tool end" data-tool="red" title="marker, red end (R): for an urgent to-do" aria-label="marker, red end"><i class="half"></i><i class="nib"></i><i class="cap"></i></button>
+        </div>
+        <div class="label">marker</div>
+      </div>
       <button class="tool" data-tool="eraser" title="eraser (E)"><div class="eraser"></div><div class="label">eraser</div></button>
-      <button class="tool" data-tool="pin" title="magnets (M)"><div class="pins"><i></i><i></i><i></i></div><div class="label">magnets</div></button>
-      <button class="tool" data-tool="word" title="word magnets (W)"><div class="wordtool">ask me</div><div class="label">word magnets</div></button>
+      <!-- 12/07 (Part M): the magnets are short sentences. board.js draws them in #magtiles: "keep" (M), "ask me first",
+           the "write a rule…" label (W), then the magnets you made or accepted ("ask Sam" joins here since Stage E;
+           ?starters=3 makes it a starter again). Drag one onto a line, or click it and click a line. -->
+      <div class="slot magslot" id="magslot" role="group" aria-label="magnets">
+        <div class="magrow"><div id="magtiles"></div></div>
+        <div class="label">magnets</div>
+      </div>
+      <button class="undo" id="undo" title="take back the last edit (Ctrl+Z / Cmd+Z)">&#8630; undo</button>
+      <button class="undo" id="help" title="what each tool does (?)">?</button>
       <div id="hint"></div>
     </div>
+    <!-- the help sheet: a printed sheet held on the board by a magnet (12/06), like the key -->
+    <div id="helpcard" hidden>
+      <b>What you can do on the board</b>
+      <table>
+        <tr><td>hand</td><td>drag a to-do&rsquo;s strip up or down: new time (this also answers the robot&rsquo;s &ldquo;still on?&rdquo; note; a crossed-out to-do dragged to a time is back on) &middot; tap a line, or its thing&rsquo;s magnet on the sketch: still true (a crossed-out to-do: back on) &middot; drag a magnet on the sketch: where the thing is &middot; tap a struck-through old time or place: back to it &middot; tap a smudge: write the line back &middot; tap a box on the robot&rsquo;s sticky note: your answer</td></tr>
+        <tr><td>marker</td><td>one marker with two ends, blue and red &middot; write by hand: a new to-do or place, read when you pause (tap the reading to correct it), or click and type &middot; red: an urgent to-do (when several are due, the robot does the red ones first) &middot; tick a where line, or its magnet: still there &middot; tick a to-do: done already, the robot will not do it &middot; tick a box on a sticky note: your answer &middot; swipe across a line: cross it out &middot; loop round a room on the sketch: the robot goes to look &middot; loop round a where line, or a magnet: the robot goes and checks that thing &middot; go over a smudge: write the line back &middot; drag a magnet on the sketch: the robot brings that thing there</td></tr>
+        <tr><td>eraser</td><td>rub a line (or its thing&rsquo;s magnet): the robot forgets it (a smudge stays); a where line rubbed out: the robot looks for the thing when it needs it, and writes the line again when it sees it &middot; one rub over several lines is one undo</td></tr>
+        <tr><td>magnets</td><td>each magnet is a short sentence: keep, ask me first, ask Sam &middot; the tray starts with keep and ask me first; a magnet you make or accept joins it at the end (tap &ldquo;me&rdquo; on &ldquo;ask me first&rdquo; and pick Sam: a new magnet &ldquo;ask Sam&rdquo;) &middot; drag one from the tray onto a line (or onto its thing&rsquo;s magnet on the sketch), or click it and then click a line; M takes &ldquo;keep&rdquo;, Esc puts it down &middot; over a line, before you let go, the board shows what the robot would do; where a magnet does not work, it says why &middot; on a magnet, tap the dotted word to change it (who, which room, what time), or the &#9662; for other sentences &middot; write a rule&hellip;: click it, type a few words on the paper slip, then Enter (ask Sam, look in the bedroom first, check at 10:30) &middot; the robot may offer a dashed magnet: tap it to stick it, or rub it out &middot; with a magnet in hand, touch a name, a room or a time with a dotted line under it: the magnet takes it &middot; the magnets you made or accepted stay in the tray; drag one off the tray to remove it &middot; point at a magnet on a line: what it affects lights up; when the robot acts on it, it pulses &middot; with the hand, drag a magnet off its line, or onto another line</td></tr>
+        <tr><td>now magnet</td><td>drag the dark round magnet on the time ruler down: see how the board will fade, which lines will get a ?, and when the robot plans to finish each to-do (a pencil tick: done by then)</td></tr>
+        <tr><td>undo</td><td>Ctrl+Z takes back your last change (an answer to a robot&rsquo;s note too: the note comes back, unless the robot has already acted on it)</td></tr>
+      </table>
+      <div class="sub">Each to-do sits on a magnetic strip: the ink fades, the strip does not. Your tick stays on the line until the robot rewrites it or doubts it again. Hover a line with a tool to see what it would do. Faded: the robot is less sure as time passes (things that move often, like keys or a mug, fade faster). A ? after a line: the robot doubts it now; on the sketch, its magnet hangs crooked. Blurry: it only glimpsed it. Red ink: you marked it urgent. The dot before a where line has the colour of its magnet. While the robot&rsquo;s note asks where a thing is, its magnet pulses; point at a room on the note to see where the magnet would go. A to-do after 11:00 waits at the bottom of the ruler, with &darr; and its time. The robot&rsquo;s note to Sam hangs on the board until Sam&rsquo;s answer is written on it. A small magnet on a thing&rsquo;s magnet on the sketch: its where line has one.</div>
+    </div>
     <div id="chat">
-      <div class="head">Home robot</div>
+      <div class="head"><span class="avatar" aria-hidden="true"></span><span>Home robot<small>its memory, as messages</small></span></div>
       <div class="log" id="chatlog"></div>
       <form id="chatform"><input id="chatinput" placeholder="Message the robot" autocomplete="off"><button>Send</button></form>
     </div>
   </div>
   <div id="housewrap">
-    <div id="house"><div class="title">The house</div></div>
-    <div id="phone"><div class="head"><span>Your phone</span><span id="phoneclock"></span></div><div class="list" id="notifs"></div></div>
+    <div id="house"><div class="title">The house<span class="sub">what is really there</span></div></div>
+    <!-- 12/06 (A6): free play only, not in a study -->
+    <div id="samline">Free play: drag a thing in the house to move it, as Sam would. The robot is not told.</div>
+    <div id="phone"><div class="head"><span>Your phone</span><span id="phoneclock"></span></div><div class="list" id="notifs"></div>
+      <div class="idle" aria-hidden="true"><div class="ring"></div><div>No messages yet</div><small>Texts from Sam and reminders arrive here</small></div></div>
   </div>
 </div>
 

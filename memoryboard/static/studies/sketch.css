@@ -1,0 +1,18 @@
+/* Study B (11/30, not chosen): an illustrated paper sketch, in the spirit of hand-drawn diagram tools. Every surface is
+   drawn by hand: the page, the panels, the floor plan. Kept only to compare (look=sketch); not maintained. */
+html[data-look=sketch] { --ui: 'Patrick Hand', 'Kalam', cursive; }
+html[data-look=sketch] body { background: radial-gradient(circle, #d8d2c4 1px, transparent 1.2px) 0 0 / 22px 22px, #fbf8f1; }
+html[data-look=sketch] #topbar { border-bottom: 2px solid #2b2f36; border-radius: 0 0 40% 60% / 0 0 4px 6px; font-size: 16px; }
+html[data-look=sketch] #topbar .brand strong { font-size: 20px; font-weight: 400; }
+html[data-look=sketch] #play, html[data-look=sketch] #exptoggle { background: #fff; color: #2b2f36; border: 2px solid #2b2f36; border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; font-size: 15px; }
+html[data-look=sketch] #play::before { border-left-color: #2b2f36; }
+html[data-look=sketch] #board { background: #fffefb; border: 2.5px solid #2b2f36; border-radius: 255px 12px 225px 14px / 14px 225px 12px 255px; box-shadow: 4px 5px 0 rgba(43,47,54,.12); }
+html[data-look=sketch] #tray { background: #f4efe2; border: 2.5px solid #2b2f36; border-top: none; border-radius: 0 0 225px 14px / 0 0 14px 255px; box-shadow: none; }
+html[data-look=sketch] #house, html[data-look=sketch] #phone, html[data-look=sketch] #chat { background: #fffefb; border: 2.5px solid #2b2f36; border-radius: 15px 255px 15px 225px / 225px 15px 255px 15px; box-shadow: 4px 5px 0 rgba(43,47,54,.12); }
+html[data-look=sketch] #house svg { filter: url(#sk-wobble); }
+html[data-look=sketch] #house .floors rect { fill: #fffdf7 !important; }
+html[data-look=sketch] #house .walls { stroke: #2b2f36; stroke-width: .5; }
+html[data-look=sketch] #house .hp-room, html[data-look=sketch] #house .hp-spot { font-family: 'Patrick Hand', cursive; }
+html[data-look=sketch] .notif { border: 1.5px solid #2b2f36; border-radius: 12px 4px 10px 5px; box-shadow: none; font-size: 15px; }
+html[data-look=sketch] .magnet { border: 1.5px solid #2b2f36; box-shadow: 2px 2px 0 rgba(43,47,54,.25); font-family: 'Patrick Hand', cursive; font-size: 13px; }
+html[data-look=sketch] .sticky { border: 1.5px solid #2b2f36; box-shadow: 3px 3px 0 rgba(43,47,54,.18); }

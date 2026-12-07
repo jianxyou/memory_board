@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ongoing task</title>
+<style>
+  :root { --bg: #f4f2ee; --card: #fff; --text: #22252a; --muted: #6b7078; --accent: #2f6ad9; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .card { background: var(--card); border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.12); padding: 28px 34px; width: min(420px, 92vw); text-align: center; }
+  h1 { font-size: 15px; font-weight: 600; color: var(--muted); margin: 0 0 18px; letter-spacing: .3px; }
+  .q { font-size: 44px; font-variant-numeric: tabular-nums; margin-bottom: 14px; }
+  input { font-size: 28px; width: 120px; text-align: center; padding: 6px; border: 2px solid #cfd3d8; border-radius: 8px; outline: none; }
+  input:focus { border-color: var(--accent); }
+  .n { margin-top: 14px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<!-- The ongoing task of the study (study/protocol.md): sums to solve in a second window while the morning runs, so that
+     the board competes for attention as it would at home. Answers are logged as session "ongoing-<pid>". ?pid=P01 -->
+<div class="card">
+  <h1>Solve the sums while the morning runs. Press Enter after each.</h1>
+  <div class="q" id="q"></div>
+  <input id="a" inputmode="numeric" autocomplete="off" autofocus>
+  <div class="n" id="n">0 done</div>
+</div>
+<script>
+  const pid = new URLSearchParams(location.search).get('pid') || 'anon';
+  const sess = 'ongoing-' + pid + '-' + new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+  let x, y, t0, done = 0, buf = [];
+  function next() { x = 2 + Math.floor(Math.random() * 18); y = 2 + Math.floor(Math.random() * 18); document.getElementById('q').textContent = x + ' + ' + y + ' ='; t0 = performance.now(); }
+  document.getElementById('a').addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' || !ev.target.value.trim()) return;
+    const v = +ev.target.value; ev.target.value = '';
+    buf.push({ type: 'sum', pid, a: x, b: y, answer: v, correct: v === x + y, rt: Math.round(performance.now() - t0), at: Date.now() / 1000 });
+    document.getElementById('n').textContent = (++done) + ' done';
+    next();
+  });
+  setInterval(() => { if (!buf.length) return; const events = buf.splice(0); fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session: sess, events }) }).catch(() => buf.unshift(...events)); }, 3000);
+  next();
+</script>
+</body>
+</html>

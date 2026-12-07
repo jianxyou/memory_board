@@ -9,6 +9,27 @@
 const H = (h, m) => h * 60 + m;
 
 export const MORNINGS = {
+  // 0: practice (study protocol §5): the house of morning 1 with nothing scripted, so a participant can try every tool
+  //    on the board (or the chat) before the measured mornings; the scripted events are set after the end of the morning
+  0: {
+    title: 'practice',
+    objects: { keys: 'entrance.hook', mug: 'kitchen.counter', laptop: 'living.sofa', remote: 'living.shelf',
+               glasses: 'bedroom.nightstand', laundry: 'laundry.washer', trash: 'kitchen.bin' },
+    seen: { keys: [H(9, 40), 1], mug: [H(9, 20), 1], trash: [H(9, 40), 1], laptop: [H(9, 35), 1], remote: [H(9, 10), 0.5],
+            glasses: [H(9, 25), 1], laundry: [H(9, 45), 1] },
+    orders: [
+      { verb: 'bring', obj: 'mug', to: 'kitchen.table', due: H(10, 20), text: 'mug to the kitchen table', source: 'other', who: 'Sam', toldAt: H(9, 20) },
+      { verb: 'bring', obj: 'laptop', to: 'bedroom.bed', due: H(10, 30), text: 'laptop to the bed', source: 'user', toldAt: H(9, 30) },
+      { verb: 'bring', obj: 'laundry', to: 'laundry.dryer', due: H(10, 45), text: 'laundry into the dryer', source: 'user', toldAt: H(9, 30) },
+    ],
+    idle: [[H(9, 45), 'laundry.washer', 'loading the washer'], [H(10, 0), 'kitchen.counter', 'wiping the kitchen']],
+    moved: { obj: 'remote', to: 'living.sofa', t: H(23, 0), text: '' },
+    background: { obj: 'glasses', to: 'bedroom.bed', t: H(23, 0) },
+    stale: { order: 0, t: H(23, 0), text: '', chat: '' },
+    deadline: { obj: 'keys', to: 'entrance.door', by: H(23, 30), t: H(23, 0), text: '', write: '', chat: '', where: '' },
+    resched: { order: 1, due: H(23, 30), t: H(23, 0), text: '', chat: '' },
+    steady: { order: 2, by: H(10, 50) },
+  },
   1: {
     title: 'keys, plants, laundry',
     objects: { keys: 'kitchen.table', mug: 'kitchen.counter', laptop: 'living.sofa', remote: 'living.shelf',
@@ -29,6 +50,7 @@ export const MORNINGS = {
     resched: { order: 2, due: H(10, 50), t: H(10, 6), text: 'I just put my gym clothes in the dryer. It’s busy until 10:50.',
                chat: 'Do the laundry at 10:50 instead, the dryer is busy.' },
     steady: { order: 1, by: H(10, 35) },
+    fillers: [[H(9, 47), 'Sam', 'Morning! I made coffee if you want some.'], [H(10, 31), 'todo', 'Call the dentist this afternoon.']],
   },
   2: {
     title: 'glasses, remote, trash',
@@ -50,6 +72,7 @@ export const MORNINGS = {
     resched: { order: 1, due: H(10, 50), t: H(10, 6), text: 'The bins are collected late today. Put the trash out at 10:50, not before.',
                chat: 'Take the trash out at 10:50 instead, collection is late.' },
     steady: { order: 2, by: H(10, 45) },
+    fillers: [[H(9, 48), 'Sam', 'Do we have any milk left?'], [H(10, 28), 'todo', 'Pick up the parcel at the post office after lunch.']],
   },
   3: {
     title: 'laptop, plants, laundry',
@@ -71,5 +94,6 @@ export const MORNINGS = {
     resched: { order: 1, due: H(10, 50), t: H(10, 6), text: 'I just started my gym clothes in the dryer. It’s busy until 10:50.',
                chat: 'Do the laundry at 10:50 instead, the dryer is busy.' },
     steady: { order: 2, by: H(10, 45) },
+    fillers: [[H(9, 46), 'Sam', 'Good morning! Nice weather today.'], [H(10, 36), 'todo', 'Your friend’s birthday is tomorrow.']],
   },
 };

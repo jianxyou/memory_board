@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Board: quick reading check</title>
+<style>
+  :root { --bg: #f4f2ee; --card: #fff; --text: #22252a; --muted: #6b7078; --accent: #2f6ad9; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  .card { background: var(--card); border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.08); padding: 18px 20px; }
+  h1 { font-size: 18px; margin: 0 0 6px; } .sub { color: var(--muted); font-size: 13.5px; }
+  img { max-width: 100%; border: 1px solid #e2e2e2; border-radius: 6px; margin: 12px 0; }
+  .q { font-size: 16px; margin: 8px 0 12px; }
+  .opts button { display: block; width: 100%; text-align: left; font: inherit; font-size: 15px; padding: 9px 12px; margin: 6px 0; border: 1px solid #cfd3d8; border-radius: 8px; background: #fff; cursor: pointer; }
+  .opts button:hover { border-color: var(--accent); }
+  textarea { width: 100%; font: inherit; font-size: 15px; box-sizing: border-box; }
+  .next { margin-top: 10px; font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #cfd3d8; background: #f5f5f5; cursor: pointer; }
+  .progress { color: var(--muted); font-size: 12.5px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<!-- A five-minute reading check of the board's notation (study/protocol.md, optional step 0): pictures of the board with a
+     few questions, no feedback. Answers and times are logged as session "perception-<pid>". ?pid=Q01 -->
+<main><div class="card" id="card"></div></main>
+<script>
+  const pid = new URLSearchParams(location.search).get('pid') || 'anon';
+  const sess = 'perception-' + pid + '-' + new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+  const ITEMS = [
+    { id: 'least_sure', img: 'where', q: 'This is part of a home robot’s memory, shown as a whiteboard. Which of these places is the robot least sure about now?', opts: ['keys', 'mug', 'laptop', 'trash bag'], correct: 'keys' },
+    { id: 'glimpsed', img: 'where', q: 'Which of these did the robot only get a quick look at?', opts: ['keys', 'mug', 'laptop', 'trash bag'], correct: 'mug' },
+    { id: 'mug_change', img: 'where', q: 'What happened to the mug line?', opts: ['The robot saw that the mug had moved to the shelf', 'Someone told the robot the mug moved', 'The mug line was rubbed out', 'Not sure'], correct: 'The robot saw that the mug had moved to the shelf' },
+    { id: 'who_plants', img: 'todo', q: 'Who asked for “water the plants”?', opts: ['You', 'The robot', 'Someone else', 'Not sure'], correct: 'Someone else' },
+    { id: 'plants_on_time', img: 'todo', q: 'Will the robot water the plants on time?', opts: ['Yes', 'No, it will be late', 'Can’t tell'], correct: 'No, it will be late' },
+    { id: 'goes_first', img: 'sketch', q: 'This sketch shows where the robot believes things are. Where is the robot about to go first?', opts: ['The kitchen', 'The bedroom', 'The front door', 'The laundry room'], correct: 'The kitchen' },
+    { id: 'dashed_keys', img: 'sketch', q: 'Why does the keys magnet have a dashed outline?', opts: ['The robot is not sure the keys are there', 'The robot is carrying the keys', 'You moved the keys', 'Not sure'], correct: 'The robot is not sure the keys are there' },
+    { id: 'pale_means', img: 'where', q: 'In your own words: what does it mean when a line looks pale?', open: true },
+    { id: 'blurry_means', img: 'where', q: 'And when a line looks blurry?', open: true },
+  ];
+  let k = 0, t0 = 0;
+  const log = events => fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session: sess, events }) }).catch(() => {});
+  function show() {
+    const c = document.getElementById('card');
+    if (k === 0 && !t0) {
+      c.innerHTML = '<h1>A quick reading check</h1><div class="sub">You will see a few pictures of a home robot’s memory, shown as a whiteboard, and answer one question about each. There are no right or wrong answers for you; we are testing the pictures. It takes about five minutes.</div><button class="next" id="go">Start</button>';
+      document.getElementById('go').onclick = () => { t0 = performance.now(); log([{ type: 'perception_start', pid, at: Date.now() / 1000 }]); show(); };
+      return;
+    }
+    if (k >= ITEMS.length) { c.innerHTML = '<h1>Thank you</h1><div class="sub">Please tell the experimenter you are done.</div>'; log([{ type: 'perception_end', pid, at: Date.now() / 1000 }]); return; }
+    const it = ITEMS[k], start = performance.now();
+    c.innerHTML = `<div class="progress">${k + 1} of ${ITEMS.length}</div><img src="/static/perception/${it.img}.png" alt="part of the whiteboard"><div class="q"></div><div class="opts"></div>`;
+    c.querySelector('.q').textContent = it.q;
+    const opts = c.querySelector('.opts');
+    const answer = a => { log([{ type: 'perception_answer', pid, item: it.id, answer: a, correct: it.open ? null : a === it.correct, rt: Math.round(performance.now() - start), at: Date.now() / 1000 }]); k++; show(); };
+    if (it.open) {
+      opts.innerHTML = '<textarea rows="3"></textarea><button class="next">Next</button>';
+      opts.querySelector('button').onclick = () => answer(opts.querySelector('textarea').value.trim());
+    } else for (const o of it.opts) { const b = document.createElement('button'); b.textContent = o; b.onclick = () => answer(o); opts.appendChild(b); }
+  }
+  show();
+  // ?auto=1: answers every item with the intended option, to test the logging (not for participants)
+  if (new URLSearchParams(location.search).has('auto')) (async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    document.getElementById('go').click();
+    for (let i = 0; i < ITEMS.length; i++) {
+      await w(50); const it = ITEMS[i];
+      if (it.open) { document.querySelector('textarea').value = 'test'; document.querySelector('.opts button').click(); }
+      else [...document.querySelectorAll('.opts button')].find(b => b.textContent === it.correct).click();
+    }
+    await w(300); document.title = 'perception auto done';
+  })();
+</script>
+</body>
+</html>

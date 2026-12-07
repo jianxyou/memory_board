@@ -1,0 +1,26 @@
+/* Study A (11/30, not chosen): photographed-whiteboard realism. Everything is a physical object on a wall: the board, a
+   printed floor plan taped next to it, a phone. Kept only to compare (look=photo); not maintained. */
+html[data-look=photo] body { background:
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.27  0 0 0 0 0.22  0 0 0 .16 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>"),
+  radial-gradient(ellipse 70% 60% at 35% 20%, #d9d1c3, #b9af9f 80%); }
+html[data-look=photo] #topbar { background: rgba(28,26,23,.88); color: #eee; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+html[data-look=photo] #topbar .dayline, html[data-look=photo] #exptoggle { color: #b8b2a8; border-color: rgba(255,255,255,.15); }
+html[data-look=photo] #play { background: #e9e5dd; color: #222; }
+html[data-look=photo] #play::before { border-left-color: #222; }
+html[data-look=photo] #main { padding-top: 18px; }
+html[data-look=photo] #board { border-width: 17px; border-radius: 6px;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.25), 0 2px 0 2px #6f757b, 0 30px 40px -12px rgba(0,0,0,.6), 0 8px 12px rgba(0,0,0,.25); }
+html[data-look=photo] #board::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 55%, rgba(255,255,255,.55) 63%, rgba(255,255,255,0) 72%),
+              radial-gradient(ellipse 40% 30% at 85% 10%, rgba(255,255,255,.7), rgba(255,255,255,0)); mix-blend-mode: screen; }
+html[data-look=photo] #tray { background: linear-gradient(180deg, #d9dde1, #8f969d); box-shadow: 0 16px 20px -8px rgba(0,0,0,.6); }
+html[data-look=photo] #house { background: #fbfaf6; border-radius: 2px; transform: rotate(.5deg); box-shadow: 0 1px 1px rgba(0,0,0,.2), 0 24px 30px -14px rgba(0,0,0,.55); overflow: visible; }
+html[data-look=photo] #house::before, html[data-look=photo] #house::after { content: ''; position: absolute; top: -10px; width: 74px; height: 24px; background: rgba(235,225,190,.75); box-shadow: 0 1px 2px rgba(0,0,0,.15); z-index: 3; }
+html[data-look=photo] #house::before { left: 18px; transform: rotate(-6deg); }
+html[data-look=photo] #house::after { right: 18px; transform: rotate(5deg); }
+html[data-look=photo] #house .title { font-family: 'Courier New', monospace; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }
+html[data-look=photo] #house .walls { stroke: #1d1b19; }
+html[data-look=photo] #phone { background: #121315; border-radius: 30px; padding: 12px 10px; color: #eee; box-shadow: 0 0 0 2px #2c2e31, 0 24px 30px -12px rgba(0,0,0,.6); }
+html[data-look=photo] #phone .head { color: #eee; }
+html[data-look=photo] #phone .list { background: #1d1f22; border-radius: 20px; padding: 10px; }
+html[data-look=photo] .notif { background: rgba(255,255,255,.92); color: #222; }

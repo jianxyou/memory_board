@@ -11,7 +11,7 @@ Measures (the study's dependent variables, as logged):
   reroutes        times the robot changed course because its memory changed under it
   search_trips    places the robot walked to while looking for something it had lost track of
   inspects, insp_doubtful  times the pointer rested on a line or magnet for 300 ms or more, and the share of those on
-                  lines that were faded (confidence < 0.5) or blurred (clarity < 0.9) at the time (H3)
+                  lines that were faded (confidence < 0.5) or blurred (clarity < 0.9) at the time (H2 of study/protocol.md)
   tlx, trust      raw NASA-TLX (mean of six 0-100 scales) and the 7-point trust statement, in study mode (?study=1)
 """
 import json, os, statistics, sys
