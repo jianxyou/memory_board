@@ -84,6 +84,10 @@ function robotNow0(S) {
   if (hd) first.push('Waiting for your tap on "' + hd.text + '": your magnet "wait for me" says so.');      // (stage 3, U3: what it does first)
   const open = mem.entries.filter(x => x.kind === 'order' && !x.erased && !x.done && !x.cancelled && !x.failed && x.due != null);
   const samQ = open.find(x => a.otherOpen && a.otherOpen[x.id]);
+  // 12/09 (?nosam=1, agent.js park): a to-do put aside because its thing was not where the board said
+  const pk = open.find(x => a.parked && a.parked.has(x.id) && x.verb === 'bring' && x.obj && locOf(mem, x.obj) && (!locOf(mem, x.obj).spot || locOf(mem, x.obj).erased));
+  if (pk && !first.length) { const l = locOf(mem, pk.obj), p = l.prev && l.prev.spot && l.prev.by === 'robot' ? l.prev.spot : null;
+    first.push((p ? 'The ' + lab(pk.obj) + ' ' + (OBJECTS[pk.obj].plural ? 'were' : 'was') + ' not on ' + on(p) + '.' : 'The board does not say where the ' + lab(pk.obj) + ' ' + isAre(pk.obj) + '.') + ' I left you a note and went on with other things.'); }
   if (samQ && !first.length) first.push('Asked ' + (a.otherOpen[samQ.id].who || 'Sam') + ' about "' + samQ.text + '". Waiting for the answer.');
   const chore = a.idleSpot ? (a.idle || []).filter(c => c[0] <= t && c[1] === a.idleSpot).pop() : null;
   const doing = chore ? cap(chore[2]) + '.' : '';

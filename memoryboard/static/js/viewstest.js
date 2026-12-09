@@ -592,13 +592,35 @@ async function demo1207(S, K) {
     await K.pointAway(); await pointRobot();
     await did('2', 'Point at the robot in the house', true);
     await K.pointAway();
+    const MUGEARLY = QS.get('mugfix') === 'early';      // 12/08: the mug is moved and its line fixed by hand in this same pause (no second pause to time)
+    if (MUGEARLY) {
+      if (QS.get('mugorder') === 'first') {      // 12/09: the mug is moved first; then the presenter looks at the board (which line needs her?), then fixes that line
+        await K.houseDrag('mug', 'bedroom.bed');
+        await did('2', 'In the house, carry the mug from the kitchen counter to the bed (someone moved it)', true);
+        await key('h'); await K.pointLine('loc:trash'); await did('2', 'Point at the trash bag line (right: nothing to do)', true); await K.pointAway();
+        await K.pointLine('loc:mug'); await did('2', 'Point at the mug line (still says kitchen counter)', true); await K.pointAway();
+      } else {
+      await K.pointLine('loc:mug'); await did('2', 'Point at the mug line (faded, with a "?")', true); await K.pointAway();
+      await K.houseDrag('mug', 'bedroom.bed');
+      await did('2', 'In the house, carry the mug from the kitchen counter to the bed (you moved it yourself)', true);
+      }
+      await key('h'); await K.magDrag('mug', QS.get('mugto') || 'bedroom.bed');
+      await did('2', 'On the board: drag the mug magnet on the sketch to the bed', true);
+    }
     // ---------------------------------------------------------------- act 3: the magnet
     await did('3', 'Resume (Space)');
     await run(10 * 60 + 10, () => trashO.done);
     await did('3', '(the trash bag is at the front door)');
     const mugAt = QS.get('mugat') ? tm(QS.get('mugat')) : S().w.t + +(QS.get('mugdelay') || 0.5);
     await run(mugAt);
-    await K.houseDrag('mug', 'bedroom.bed');
+    if (!MUGEARLY) await K.houseDrag('mug', 'bedroom.bed');
+    const MUGFIX = QS.has('mugfix'), LAPTAP = QS.has('laptap');      // 12/08: mugfix=1 the presenter moved the mug and fixes its line by hand (drags its magnet on the sketch); laptap=1 the laptop's offer is tapped after the miss
+    if (MUGEARLY) { /* done in the act 2 pause */ } else if (MUGFIX) {
+      await did('3', 'Pause. In the house, carry the mug from the kitchen counter to the bed (you moved it yourself)', true);
+      await key('h'); await K.magDrag('mug', QS.get('mugto') || 'bedroom.bed');
+      await did('3', 'On the board: drag the mug magnet on the sketch to the bed', true);
+      await did('3', 'Resume (Space)');
+    } else {
     await did('3', 'Pause. As Sam, drag the mug in the house from the kitchen counter to the bed', true);
     await did('3', 'Resume (Space)');
     await run(10 * 60 + 20, () => !!A.offer());
@@ -619,13 +641,14 @@ async function demo1207(S, K) {
       await run(10 * 60 + 20, () => !!firstEv('magnet_acted', x => x.id === 'loc:mug' && /answered/.test(x.what || '')));
       await did('3', '(Sam answers)');
     }
+    }
     await run(10 * 60 + 20, () => !!firstEv('robot_picked', x => x.obj === 'mug'));
     await did('3', '(the robot has the mug)');
     await run(tm(QS.get('lapat') || '10:15'));
     await did('3', '(the robot waits at the kitchen table with the mug)');
     await K.houseDrag('laptop', QS.get('lapto') || 'bedroom.nightstand');
     await did('3', 'Pause. As Sam, drag the laptop in the house from the sofa to the nightstand', true);
-    if (!NOMAG) {
+    if (!NOMAG && !LAPTAP) {
       if (via === 'pointer') {
         const drop = await dragTray('ask Sam', 'loc:laptop');
         await did('3', 'Drag "ask Sam" from the tray onto the laptop’s where line; hold it there (the preview)', true);
@@ -640,6 +663,25 @@ async function demo1207(S, K) {
     await run(10 * 60 + 50, () => !!firstEv('robot_saw', x => x.obj === 'laptop' && x.what === 'missing'));
     await run(S().w.t + 0.1);
     await did('3', '(the robot does not find the laptop on the sofa)');
+    if (QS.get('noteans')) {      // 12/08: cond=C: the robot's "Where is the laptop now?" note is answered with a tap on a room (noteans=bedroom; notewait=1 minutes after the note)
+      const lapNote = () => $$('.sticky').find(n => /Where is the laptop/.test(n.textContent) && !n.dataset.answered);
+      await run(10 * 60 + 50, () => !!lapNote());
+      await run(S().w.t + +(QS.get('notewait') || 1));
+      await did('3', 'Pause. (the robot’s note asks where the laptop is)', true);
+      const nb = lapNote() && $$('button', lapNote()).find(b => b.textContent.trim() === QS.get('noteans'));
+      if (nb) { nb.click(); await wait(120); }
+      await did('3', 'Tap "' + QS.get('noteans') + '" on the note' + (nb ? '' : ' (NOT FOUND)'), true);
+      await did('3', 'Resume (Space)');
+    }
+    if (LAPTAP) {
+      await run(10 * 60 + 50, () => !!A.offer());
+      const off2 = A.offer();
+      await did('3', '(the offer appears on the laptop line)');
+      if (off2) await run(QS.get('offerat2') ? Math.max(off2.t, tm(QS.get('offerat2'))) : off2.t + +(QS.get('offerwait') || 1));
+      const tl2 = $('#board .offer .offertile'); if (tl2) { const q = tl2.getBoundingClientRect(), x = q.left + q.width / 2 - ox, y = q.top + q.height / 2 - oy; fire('pointerdown', x, y, {}, tl2); fire('pointerup', x, y); await wait(60); }
+      await did('3', 'Pause. Tap the dashed "ask Sam" magnet on the laptop line', true);
+      await did('3', 'Resume (Space)');
+    }
     if (!NOMAG) { await run(10 * 60 + 50, () => !!firstEv('magnet_acted', x => x.id === 'loc:laptop' && /answered/.test(x.what || ''))); await did('3', '(Sam answers)'); }
     await run(10 * 60 + 55, () => !!firstEv('robot_picked', x => x.obj === 'laptop' && x._t > 10 * 60 + 15));
     await did('3', '(the robot has the laptop)');

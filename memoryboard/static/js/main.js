@@ -19,6 +19,7 @@ const BATCH = Q.has('batch');                  // simulated-user runs (simuser.j
 if (Q.get('ask')) setAskBelow(+Q.get('ask'));
 if (Q.get('wait')) AGENT.wait = +Q.get('wait');
 if (Q.get('waiton')) AGENT.waitOn = Q.get('waiton');
+if (Q.get('nosam') === '1') { AGENT.askMissing = true; AGENT.park = true; }      // 12/08: ?nosam=1 (the demo): nobody but you is named: no Sam mark in the house, no "ask Sam" offer, and the robot asks you where a thing is when it is not where the board says
 if (Q.get('swap') === '0') AGENT.swap = false;    // 12/07 (L2): the robot's old order of to-dos (greedy), for comparisons
 if (BATCH) setLogging(false);
 const REAL_SEC_PER_MIN = 3;                    // at 1x one sim minute takes three seconds
@@ -42,7 +43,7 @@ function buildScript(M) {
 }
 function samMoves(w, obj, to) {
   const s = SPOTS[to];
-  w.objects[obj] = to; w.sam = { x: s.x + 3, y: s.y + 3, until: w.t + 1.5 };
+  w.objects[obj] = to; if (Q.get('nosam') !== '1') w.sam = { x: s.x + 3, y: s.y + 3, until: w.t + 1.5 };      // 12/08: ?nosam=1 (the demo): no "Sam" mark where a thing was moved
 }
 
 let S;                                         // the whole state of one session
@@ -513,7 +514,7 @@ const MAG = initMagnets({ S: () => S, snap, remember, ev, count, say: t => board
 Object.assign(actions, MAG.actions);
 // 12/07 (stage 3, SPEC T2): the robot offers a magnet (offers.js). Not in a study, not on a participant's page, not in condition A,
 // not in the classic look, and not with ?suggest=0.
-const offersOn = () => !!S && !Q.has('study') && !Q.has('pid') && S.cond !== 'A' && Q.get('look') !== 'classic' && Q.get('suggest') !== '0';
+const offersOn = () => !!S && !Q.has('study') && !Q.has('pid') && S.cond !== 'A' && Q.get('look') !== 'classic' && Q.get('suggest') !== '0' && Q.get('nosam') !== '1';
 const OFF = initOffers({ S: () => S, ev, on: offersOn, preview: (id, m) => MAG.actions.previewSentence(id, m), stick: (id, m, via) => MAG.actions.stickSentence(id, m, via) });
 Object.assign(actions, { offer: () => OFF.current(), acceptOffer: via => OFF.accept(via), offerGone: why => OFF.gone(why) });
 
@@ -709,7 +710,7 @@ function advance(h) {
     if (e.type === 'saw') OFF.saw(e);              // 12/07 (stage 3, T2 S1): the thing was not where its line said
     if (S.cond === 'A') { const say = chat.narrate(e, w.t); if (say) chat.msg('robot', say, w.t); }
     const bubble = { task_start: 'on it', search: 'looking…', picked: 'got it', placed: 'there', reroute: 'changing course', watered: 'watering', wait: 'waiting until ' + fmt(e.until || 0),
-                     postpone: 'later, at ' + fmt(e.due || 0), hold: 'waiting for you' }[e.type];     // 12/07 (L1): a to-do slid later, or "wait for me", while on it
+                     postpone: 'later, at ' + fmt(e.due || 0), hold: 'waiting for you', park: 'I left you a note' }[e.type];     // 12/07 (L1): a to-do slid later, or "wait for me", while on it
     if (bubble && !(S.sayMagUntil > w.t)) { w.robot.say = bubble; S.sayUntil = w.t + 1.2; }      // (a bubble that names your magnet stays its two minutes)
     magnetActed(e);                              // 12/07 (M5): the robot acted on a magnet: name it
     if (e.type === 'done' || e.type === 'failed') notify('robot', (e.type === 'done' ? 'Done: ' : 'Could not: ') + e.text + (e.why ? ' (' + e.why + ')' : ''), w.t, e.type === 'done' ? 'good' : 'bad');
@@ -1002,6 +1003,7 @@ function initWorld() {                         // the laptop: the house and the 
 // ------------------------------------------------------------------ controls
 function init() {
   if (Q.has('noanim')) document.body.classList.add('noanim');      // for figures: no animations, no transitions
+  if (Q.get('clean') === '1') document.documentElement.classList.add('clean');      // 12/08: for the 5-minute demo: under the house only "Robot now" stays, and the board-vs-house line only when the board is wrong (style.css)
   // touch and pen (12/02): the first finger or pen on the screen switches to bigger targets (or touch=1 from the start)
   if (Q.get('touch') === '1') document.body.classList.add('touch');
   addEventListener('pointerdown', e => { if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !document.body.classList.contains('touch')) { document.body.classList.add('touch'); ev('touch_mode', { via: e.pointerType }); } }, true);

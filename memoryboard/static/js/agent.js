@@ -13,7 +13,7 @@ export const SAM_WAIT = 2;
 // (0, the default, is the prototype's behaviour: it asks and carries on). Set with ?wait=3; a design parameter of the simulation.
 // waitOn: 'all' (every question) or 'order' (only "is this task still on?": the robot does not wait before going to look for
 // a thing, since walking there is itself a way to check)
-export const AGENT = { wait: 0, waitOn: 'all', swap: true };     // swap (12/07, L2): earliest due first when needed (pick); ?swap=0 turns it off, for comparisons
+export const AGENT = { wait: 0, waitOn: 'all', swap: true, askMissing: false, park: false };     // park (12/09, ?nosam=1): a thing is not where the board says: the robot leaves its note, puts that to-do aside and goes on with other things, until the board says where the thing is again (you, or what the robot sees)     // swap (12/07, L2): earliest due first when needed (pick); ?swap=0 turns it off, for comparisons
 
 export function makeAgent(cond, idle) {
   return { cond, idle, task: null, phase: null, target: null, searched: [], asked: new Set(), busyUntil: 0, from: null, idleSpot: null, events: [],
@@ -69,7 +69,8 @@ const waitsForDue = e => e.due != null && (e.verb === 'bring' ? !e.by : (hasWord
 function pick(a, w, mem) {
   const t = w.t;
   // a look to-do is done at once (a loop round a room), unless a time magnet set it ("go and check it at 10:30": e.mag)
-  const open = orders(mem).filter(pending).filter(e => !waitsForOther(a, e));
+  const aside = e => AGENT.park && a.parked && a.parked.has(e.id) && e.verb === 'bring' && w.robot.carrying !== e.obj && !knownSpot(locOf(mem, e.obj));     // 12/09: put aside until the board says where the thing is
+  const open = orders(mem).filter(pending).filter(e => !waitsForOther(a, e)).filter(e => !aside(e));
   const cands = open.filter(e => (e.verb === 'look' && !e.mag) || e.due == null || t >= e.due - estimate(w, mem, e) - (e.by ? 3 : 1));
   cands.sort((x, y) => (x.verb === 'look' ? -1 : 0) - (y.verb === 'look' ? -1 : 0) || (x.red ? -1 : 0) - (y.red ? -1 : 0) || (x.due ?? 0) - (y.due ?? 0));   // red marker first
   const c = cands[0] || null;
@@ -111,7 +112,7 @@ function maybeAsk(a, mem, task, t, about) {
   // 12/06: an "ask Sam" magnet on the line: the question goes to Sam, not to you (in B too). On a where line, when the robot
   // doubts it (or the thing is missing); on a to-do, always before doing it (askOthersAhead)
   const other = wordOf(target, 'ask_other');
-  if (a.cond === 'B' && !told && !other) return;
+  if (a.cond === 'B' && !told && !other && !(AGENT.askMissing && about === 'missing')) return;      // 12/08: ?nosam=1: on the board, the robot asks you only when a thing is not where the board says
   const key = (other ? 'other:' : '') + (about === 'missing' ? 'missing:' : '') + target.id;
   if (a.asked.has(key)) return;
   if (about !== 'missing' && !doubtful(target, t) && !told && !(other && about === 'order')) return;
@@ -134,6 +135,7 @@ export function departTime(w, mem, e, due = e.due) {
 
 function startTask(a, w, mem, e) {
   a.task = e.id; a.searched = []; a.target = null; a.busyUntil = 0; a.firstDone = false;
+  if (a.parked) a.parked.delete(e.id);
   a.taskDue = e.due;                     // 12/07 (L1): the time the to-do had when the robot took it on (tick: slid later since?)
   emit(a, 'task_start', { id: e.id, text: e.text, due: e.due });
   const before = a.asked.size;
@@ -261,6 +263,12 @@ function tickBring(a, w, mem, e) {
     }
     if (!want) {                                // not where it thought: search place by place, and ask (A, C)
       maybeAsk(a, mem, e, w.t, 'missing');
+      if (AGENT.park) {                         // 12/09: no search: the note is on the board; this to-do waits, and the robot goes on with other things
+        (a.parked = a.parked || new Set()).add(e.id);
+        emit(a, 'park', { id: e.id, text: e.text, obj });
+        a.task = null; a.phase = null; a.target = null; a.waiting = false;
+        return;
+      }
       if (!a.target || !a.target.startsWith('search:') || a.searched.includes(a.target.slice(7))) {
         const spot = nextSearchSpot(a, w, mem, obj, e);
         if (!spot) return finish(a, e, w, false, 'could not find the ' + OBJECTS[obj].label);
@@ -313,7 +321,7 @@ export function forecast(a, w, mem, minutes = 30, edit = null) {
   for (const e of m2.entries) if (e.kind === 'loc' && !e.erased && e.spot) w2.objects[e.obj] = e.spot;
   if (w.robot.carrying) w2.objects[w.robot.carrying] = 'robot';
   w2.sam = null;
-  const a2 = Object.assign({}, a, { asked: new Set(a.asked), searched: [...a.searched], events: [], waitFor: null, otherOpen: Object.assign({}, a.otherOpen || {}) });
+  const a2 = Object.assign({}, a, { asked: new Set(a.asked), parked: new Set(a.parked || []), searched: [...a.searched], events: [], waitFor: null, otherOpen: Object.assign({}, a.otherOpen || {}) });
   const out = {}, asks = [], end = Math.min(w.t + minutes, 11 * 60);
   const rec = id => (out[id] = out[id] || {});
   for (let guard = 0; w2.t < end && guard < 4000; guard++) {

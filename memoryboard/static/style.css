@@ -393,6 +393,13 @@ body.nophone #house { max-height: none; }
 #samline { display: none; flex: none; margin: -6px 6px 0; font-size: 12.5px; line-height: 1.4; color: #5d6168; }
 #samline::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ef6c00; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #ef6c00; margin: 0 9px 0 3px; vertical-align: 0; }
 body.freeplay:not(.study) #samline { display: block; }
+/* 12/08: ?clean=1 (the 5-minute demo): the key under the house and the free-play line are put away; the board-vs-house line shows only when the board is wrong or does not know */
+html.clean #house .housekey, html.clean body.freeplay #samline { display: none; }
+html.clean #house.rnow.truth svg { max-height: calc(100% - 108px); }      /* the key's 30px go to the plan */
+html.clean #house .truthline .tl-ok { visibility: hidden; }      /* its room is kept, so the plan does not change size when the line comes and goes */
+html.clean #tray #magslot, html.clean #tray #help { display: none; }      /* 12/09: the demo's tray: hand, marker, eraser and undo only (the rule magnets and the help sheet are put away) */
+html.clean #tray #hint { visibility: hidden; }      /* 12/09: the demo: no hint line under the tray (its room is kept, so nothing moves) */
+html.clean #dayline, html.clean #exptoggle { visibility: hidden; }      /* 12/09: the demo: no "Saturday · free play" and no Experimenter button in the top bar (the ` key still opens the drawer) */
 body.view-world #housewrap { grid-template-rows: minmax(0, 1fr) auto; }
 body.view-world #house { grid-column: 1; grid-row: 1; }
 body.view-world #samline { grid-column: 1; grid-row: 2; margin-top: 0; }

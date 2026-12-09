@@ -97,3 +97,6 @@ export const MORNINGS = {
     fillers: [[H(9, 46), 'Sam', 'Good morning! Nice weather today.'], [H(10, 36), 'todo', 'Your friend’s birthday is tomorrow.']],
   },
 };
+
+// 12/08: ?nosam=1 (the 5-minute demo): nobody but you is named. The practice morning's first to-do is your own, not Sam's.
+if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('nosam') === '1') { const o = MORNINGS[0].orders[0]; o.source = 'user'; delete o.who; }

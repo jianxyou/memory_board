@@ -10,7 +10,7 @@ import { T0, fmt, SPOTS, ROOMS, ROOM_IDS, OBJECTS, roomAt, route, roomCenter } f
 // ASK_BELOW is the robot's own doubt threshold (memory.js; ?ask= changes it): the "?" on a line, the crooked magnet and the
 // spoken label all use it, so the board never disagrees with the robot about which lines it doubts
 import { conf, lineText, live, locOf, TRACE_MIN, ASK_BELOW, roomOnly, roomSpot } from './memory.js';
-import { knownSpot } from './agent.js';
+import { knownSpot, AGENT } from './agent.js';
 import { getStroke } from '../vendor/perfect-freehand.js';
 import { inkBox, inkPNG, inkFromStrokes, inkSVG, readingOf, outline } from './ink.js';
 import { NEGATION_RE, slipModel } from './llm.js';
@@ -170,6 +170,7 @@ export function initBoard(el, tray, hint, a) {
     + '<span style="color:var(--ink-red)"><b style="color:inherit">red</b> you marked it urgent</span>'
     + '<span><span class="faded">faded</span> it is not sure now</span><span><b class="dqk">?</b> the robot doubts it now</span><span><span class="blurry">blurry</span> only glimpsed</span><span><i class="mag lmag"></i>magnet: a rule you gave it</span></div>';      // 12/07 (stage 3): the magnets are sentences now
   B.appendChild(legend);
+  if (QS.get('legend') === '0') legend.style.display = 'none';     // 12/08: ?legend=0 puts the key away (on a small window it covers the 11:00 end of the ruler and the sketch's edge)
   robotMag = document.createElement('div'); robotMag.className = 'magnet robotmag'; robotMag.textContent = 'robot'; B.appendChild(robotMag);
   for (const obj of WHERE_ORDER) {
     const m = document.createElement('div'); m.className = 'magnet'; m.dataset.obj = obj; m.textContent = OBJECTS[obj].label;
@@ -625,7 +626,7 @@ function drawPlan(mem, t, w, agent) {
   let s = (bp.length > 1 ? `<polyline points="${bp.join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" opacity="${op}"/>` : '') +
           (bp.length > 1 || after ? `<circle cx="${end[0]}" cy="${end[1]}" r="4.5" fill="none" stroke="${col}" stroke-width="2" opacity="${op}"/>` : '');
   const P = plan();
-  s += `<text x="${(P.X0 + P.PW).toFixed(1)}" y="${(P.Y0 - 7).toFixed(1)}" text-anchor="end" font-family="Kalam, cursive" font-size="13" fill="${col}" opacity="0.9">${mre && pv ? 'with this magnet, first to the ' + SPOTS[pv].label + ': ' : pv ? (preview.note ? 'if you answer ' + ROOMS[preview.room].label.toLowerCase() + ': ' : 'if you drop it here: ') : own ? 'this to-do: ' : 'next: '}${e.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}${after ? ' (after looking)' : legs[0] === null ? ' (looking)' : ''}</text>`;
+  s += `<text x="${(P.X0 + P.PW).toFixed(1)}" y="${(P.Y0 - 7).toFixed(1)}" text-anchor="end" font-family="Kalam, cursive" font-size="13" fill="${col}" opacity="0.9">${mre && pv ? 'with this magnet, first to the ' + SPOTS[pv].label + ': ' : pv ? (preview.note ? 'if you answer ' + ROOMS[preview.room].label.toLowerCase() + ': ' : 'if you drop it here: ') : own ? 'this to-do: ' : 'next: '}${e.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}${after ? ' (after looking)' : legs[0] === null ? (AGENT.park ? ' (waiting for your note)' : ' (looking)') : ''}</text>`;
   if (pv) s += dropMark(pv, e, preview && preview.note ? noteTag(preview) : null);
   setG(planG, s);
 }
